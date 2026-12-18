@@ -37,6 +37,8 @@ spec:
               value: "8189"
             - name: SEERR_URL
               value: http://seerr.seerr.svc.cluster.local:3500
+            - name: ISSUE_TYPE_AS_BUCKET
+              value: "true"
             - name: WEBHOOK_HEADER_NAME
               value: Authorization
             - name: LOG_LEVEL

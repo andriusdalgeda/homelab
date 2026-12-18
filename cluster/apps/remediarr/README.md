@@ -5,8 +5,10 @@ in the `remediarr` namespace. It connects to Seerr at
 `http://seerr.seerr.svc.cluster.local:3500` and receives webhooks through
 `https://remediarr.andriusdalgeda.com/webhook/jellyseerr`.
 
-Remediarr is a webhook API, not a dashboard. Its default keyword rules can
-delete a reported media file and ask Sonarr/Radarr to download a replacement.
+Remediarr is a webhook API, not a dashboard. With `ISSUE_TYPE_AS_BUCKET=true`,
+the selected Seerr issue type determines the action without comment keywords:
+Audio, Video, and Subtitle issues delete the reported file and trigger a new
+search; Other issues trigger a search without deleting the file.
 Import confirmation and blocklisting retain their upstream defaults (disabled).
 One replica with the `Recreate` strategy keeps webhook cooldowns in one process;
 its in-memory state resets on restart. No persistent storage is required.
