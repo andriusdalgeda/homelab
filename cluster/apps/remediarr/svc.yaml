@@ -1,0 +1,13 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: remediarr
+  namespace: remediarr
+spec:
+  type: ClusterIP
+  selector:
+    app: remediarr
+  ports:
+    - name: http
+      port: 8189
+      targetPort: http

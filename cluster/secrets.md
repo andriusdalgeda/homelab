@@ -48,6 +48,12 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `PROXMOX-PVE-EXPORTER-CONFIG` | `monitoring/pve-exporter-config` | Proxmox API credentials for the PVE exporter | A single-line YAML configuration containing a read-only Proxmox API token. |
 | `PROXMOX-PROMETHEUS-SCRAPE-CONFIG` | `monitoring/prometheus-additional-scrape-configs` | Prometheus PVE scrape job | A single-line YAML configuration naming every Proxmox API endpoint. |
 | `TUNNEL-TOKEN` | `cloudflared/cloudflared-secret` | Cloudflare Tunnel | Cloudflare Zero Trust dashboard -> Networks -> Tunnels -> tunnel token. |
+| `SONARR-URL` | `remediarr/remediarr-credentials` | Remediarr Sonarr connection | Full Sonarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
+| `SONARR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Sonarr API | Sonarr -> Settings -> General -> Security -> API Key. |
+| `RADARR-URL` | `remediarr/remediarr-credentials` | Remediarr Radarr connection | Full Radarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
+| `RADARR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Radarr API | Radarr -> Settings -> General -> Security -> API Key. |
+| `SEERR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Seerr API | Seerr -> Settings -> General -> API Key. Seerr's URL is set to the internal cluster Service in the deployment. |
+| `REMEDIARR-WEBHOOK-TOKEN` | `remediarr/remediarr-credentials` | Remediarr webhook authentication | Generate a unique, nonempty token (for example with `openssl rand -hex 32`). Use the identical value in Seerr's webhook Authorization Header field. See [Remediarr setup](apps/remediarr/README.md). |
 | `GIT-TOKEN` | `obsidian/git-credentials` | Obsidian Git backup/restore jobs | Git provider PAT with access to the Obsidian backup repository. |
 | `LINKWARDEN-NEXTAUTH-SECRET` | `linkwarden/linkwarden-credentials` | Linkwarden session signing | Generate a unique, high-entropy secret. |
 | `LINKWARDEN-POSTGRES-PASSWORD` | `linkwarden/linkwarden-credentials` | Linkwarden PostgreSQL | Generate a URL-safe, high-entropy password. |
@@ -75,6 +81,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `azdo-agent-monitoring` | `azdo-agent` | `KUMA-PUSH-URL` | `cluster/apps/azdo-agent/secrets/monitoring.yaml` |
 | `azdo-image-repository` | `flux-system` | `IMAGE_REPO`, `AZP_POOL` | `cluster/infrastructure/external-secrets-resources/azdo-image-repository.yaml` |
 | `cloudflared-secret` | `cloudflared` | `TUNNEL-TOKEN` | `cluster/apps/cloudflared/secrets/tunnel.yaml` |
+| `remediarr-credentials` | `remediarr` | `SONARR_URL`, `SONARR_API_KEY`, `RADARR_URL`, `RADARR_API_KEY`, `SEERR_API_KEY`, `WEBHOOK_HEADER_VALUE` | `cluster/apps/remediarr/secrets/credentials.yaml` |
 | `git-credentials` | `obsidian` | `GIT-TOKEN` | `cluster/apps/obsidian/secrets/git.yaml` |
 | `linkwarden-credentials` | `linkwarden` | `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, `MEILI_MASTER_KEY` | `cluster/apps/linkwarden/secrets/credentials.yaml` |
 | `glance-linkwarden` | `glance` | `LINKWARDEN_API_KEY` | `cluster/apps/glance/secrets/linkwarden.yaml` |

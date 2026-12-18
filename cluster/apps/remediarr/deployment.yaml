@@ -1,0 +1,82 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: remediarr
+  namespace: remediarr
+spec:
+  replicas: 1
+  # Cooldowns and pending webhook state are held in a single process.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: remediarr
+  template:
+    metadata:
+      labels:
+        app: remediarr
+    spec:
+      automountServiceAccountToken: false
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      containers:
+        - name: remediarr
+          image: ghcr.io/sbcrumb/remediarr:v0.3.0
+          ports:
+            - name: http
+              containerPort: 8189
+          envFrom:
+            - secretRef:
+                name: remediarr-credentials
+          env:
+            - name: APP_HOST
+              value: 0.0.0.0
+            - name: APP_PORT
+              value: "8189"
+            - name: SEERR_URL
+              value: http://seerr.seerr.svc.cluster.local:3500
+            - name: WEBHOOK_HEADER_NAME
+              value: Authorization
+            - name: LOG_LEVEL
+              value: INFO
+            - name: PYTHONDONTWRITEBYTECODE
+              value: "1"
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            seccompProfile:
+              type: RuntimeDefault
+          startupProbe:
+            httpGet:
+              path: /health
+              port: http
+            # Startup checks contact Sonarr/Radarr before serving HTTP.
+            failureThreshold: 60
+            periodSeconds: 10
+            timeoutSeconds: 5
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 128Mi
+            limits:
+              cpu: 1
+              memory: 512Mi

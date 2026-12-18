@@ -11,7 +11,7 @@ spec:
   template:
     metadata:
       annotations:
-        config.cloudflared.io/revision: home-linkwarden
+        config.cloudflared.io/revision: remediarr
       labels:
         app: cloudflared
     spec:

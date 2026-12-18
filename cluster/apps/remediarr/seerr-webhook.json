@@ -1,0 +1,22 @@
+{
+  "event": "{{event}}",
+  "subject": "{{subject}}",
+  "message": "{{message}}",
+  "media": {
+    "media_type": "{{media_type}}",
+    "tmdbId": "{{media_tmdbid}}",
+    "tvdbId": "{{media_tvdbid}}",
+    "seasonNumber": "{{season_number}}",
+    "episodeNumber": "{{episode_number}}"
+  },
+  "issue": {
+    "issue_id": "{{issue_id}}",
+    "issue_type": "{{issue_type}}",
+    "issue_status": "{{issue_status}}",
+    "problemSeason": "{{affected_season}}",
+    "problemEpisode": "{{affected_episode}}"
+  },
+  "comment": {
+    "comment_message": "{{comment_message}}"
+  }
+}
