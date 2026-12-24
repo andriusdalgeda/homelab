@@ -22,7 +22,7 @@ spec:
           restartPolicy: Never
           containers:
             - name: check
-              image: alpine:3.24
+              image: alpine:3.25
               imagePullPolicy: IfNotPresent
               env:
                 - name: AZP_URL
