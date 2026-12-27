@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark">
+    <title>Tasks &amp; notes</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script src="./app.js" defer></script>
+  </head>
+  <body>
+    <main>
+      <header class="toolbar">
+        <div>
+          <h1>Tasks &amp; notes</h1>
+          <p class="muted" id="task-count">Loading your tasks…</p>
+        </div>
+        <div class="toolbar-actions">
+          <a href="https://app.todoist.com" target="_blank" rel="noopener noreferrer">Todoist ↗</a>
+          <button id="refresh" type="button">Refresh</button>
+        </div>
+      </header>
+
+      <form id="create-form" class="editor">
+        <label for="new-content">Task</label>
+        <input id="new-content" name="content" maxlength="500" required placeholder="What needs doing?" autocomplete="off">
+        <label for="new-description">Notes <span class="muted">(optional)</span></label>
+        <textarea id="new-description" name="description" maxlength="16383" rows="3" placeholder="Add details or a longer note…"></textarea>
+        <div class="editor-footer">
+          <span class="muted">Saved in Todoist</span>
+          <button class="primary" type="submit">Add task</button>
+        </div>
+      </form>
+
+      <div class="messages">
+        <p id="status" role="status" aria-live="polite" aria-atomic="true"></p>
+        <p id="error" role="alert" hidden></p>
+      </div>
+
+      <section aria-label="Open tasks" aria-busy="true" id="tasks-section">
+        <ul id="tasks" class="task-list"></ul>
+        <p id="empty-state" class="empty-state" hidden>No open tasks. Add one above whenever you need it.</p>
+      </section>
+      <p id="last-updated" class="muted updated"></p>
+      <noscript>Enable JavaScript to view and manage your tasks.</noscript>
+    </main>
+
+    <dialog id="edit-dialog" aria-labelledby="edit-title">
+      <form id="edit-form" class="editor">
+        <h2 id="edit-title">Edit task</h2>
+        <label for="edit-content">Task</label>
+        <input id="edit-content" name="content" maxlength="500" required autocomplete="off">
+        <label for="edit-description">Notes <span class="muted">(optional)</span></label>
+        <textarea id="edit-description" name="description" maxlength="16383" rows="6"></textarea>
+        <p id="edit-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="edit-cancel" type="button">Cancel</button>
+          <button class="primary" type="submit">Save changes</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-message">
+      <form id="delete-form" class="editor">
+        <h2 id="delete-title">Delete task?</h2>
+        <p id="delete-message"></p>
+        <p class="muted">This deletes the task, its notes and any subtasks from Todoist on all your devices.</p>
+        <p id="delete-error" class="error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="delete-cancel" type="button" autofocus>Keep task</button>
+          <button class="danger" type="submit">Delete task</button>
+        </div>
+      </form>
+    </dialog>
+  </body>
+</html>

@@ -13,6 +13,7 @@ spec:
       labels:
         app: glance
     spec:
+      automountServiceAccountToken: false
       containers:
         - name: glance
           image: glanceapp/glance:latest
@@ -41,7 +42,64 @@ spec:
               port: http
             initialDelaySeconds: 5
             periodSeconds: 10
+        # Same-origin gateway: /todoist/ serves the panel; all other routes go
+        # to Glance. Existing Cloudflare Access/Tailscale access still applies.
+        - name: todoist
+          image: node:24-alpine
+          command: ["node", "/app/todoist/gateway.mjs"]
+          ports:
+            - name: gateway
+              containerPort: 8081
+          env:
+            - name: TODOIST_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: glance-todoist
+                  key: TODOIST_API_KEY
+            - name: PORT
+              value: "8081"
+            - name: STATIC_DIR
+              value: /app/todoist
+            # Optional: restrict the panel and new tasks to one Todoist project.
+            # - name: TODOIST_PROJECT_ID
+            #   value: "your-project-id"
+          volumeMounts:
+            - name: todoist-app
+              mountPath: /app/todoist
+              readOnly: true
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            runAsNonRoot: true
+            runAsUser: 1000
+            runAsGroup: 1000
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+          livenessProbe:
+            httpGet:
+              path: /todoist/healthz
+              port: gateway
+            initialDelaySeconds: 5
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /todoist/healthz
+              port: gateway
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 25m
+              memory: 48Mi
+            limits:
+              cpu: 500m
+              memory: 128Mi
       volumes:
         - name: config
           configMap:
             name: glance-config
+        - name: todoist-app
+          configMap:
+            name: glance-todoist-app

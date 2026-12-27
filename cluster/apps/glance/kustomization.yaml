@@ -7,3 +7,14 @@ resources:
   - deployment.yaml
   - svc.yaml
   - ingress-tailscale.yaml
+
+# Content hashes roll the pod when the panel code changes.
+configMapGenerator:
+  - name: glance-todoist-app
+    namespace: glance
+    files:
+      - gateway.mjs=todoist/gateway.mjs
+      - server.mjs=todoist/server.mjs
+      - index.html=todoist/public/index.html
+      - app.js=todoist/public/app.js
+      - styles.css=todoist/public/styles.css

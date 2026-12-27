@@ -74,6 +74,10 @@ data:
 
           - size: full
             widgets:
+              - type: iframe
+                title: Notes & Tasks
+                source: /todoist/
+                height: 600
               - type: bookmarks
                 groups:
                   - title: Homelab
