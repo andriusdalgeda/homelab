@@ -191,10 +191,3 @@ data:
                     title: Azure DevOps Blog
                   - url: https://kubernetes.io/feed.xml
                     title: Kubernetes Blog
-
-      - name: Notes
-          widgets:
-            - type: iframe
-              title: Notes & Tasks
-              source: /todoist/
-              height: 600
