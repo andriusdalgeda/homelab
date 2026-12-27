@@ -1,6 +1,7 @@
 import http from 'node:http';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { createPanelHandler } from './server.mjs';
+import { realpathSync } from 'node:fs';
 
 const hopByHop = new Set([
   'connection', 'keep-alive', 'proxy-authenticate', 'proxy-authorization',
@@ -83,7 +84,7 @@ export function createGatewayServer({ panelHandler, glanceOrigin = 'http://127.0
   return server;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href) {
   const apiKey = process.env.TODOIST_API_KEY?.trim();
   if (!apiKey) throw new Error('TODOIST_API_KEY is required.');
   const port = Number(process.env.PORT || 8081);
