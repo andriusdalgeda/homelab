@@ -4,7 +4,7 @@ kind: Kustomization
 resources:
   - ./uptime-kuma
   - ./cloudflared
-  - ./obsidian
+  # ./obsidian
   - ./prowlarr
   - ./bentopdf
   - ./flaresolverr
@@ -12,8 +12,8 @@ resources:
   - ./seerr
   - ./remediarr
   - ./abs
-  - ./forgejo
-  - ./paperless
+  # ./forgejo
+  # ./paperless
   - ./glance
   # - ./linkwarden
   # - ./n8n
