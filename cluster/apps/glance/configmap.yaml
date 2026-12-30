@@ -100,6 +100,9 @@ data:
                       - title: Velero
                         url: https://velero.andriusdalgeda.com/
                         icon: di:velero
+                      - title: BentoPDF
+                        url: https://pdf.andriusdalgeda.com/
+                        icon: di:bentopdf
                   - title: Media
                     links:
                       - title: Audiobookshelf
