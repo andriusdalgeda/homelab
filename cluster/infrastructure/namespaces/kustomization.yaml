@@ -6,6 +6,7 @@ resources:
   - obsidian.yaml
   - external-secrets.yaml
   - velero.yaml
+  - velero-ui.yaml
   - longhorn-system.yaml
   - keda.yaml
   - monitoring.yaml

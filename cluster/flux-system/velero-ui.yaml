@@ -1,0 +1,17 @@
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: velero-ui
+  namespace: flux-system
+spec:
+  interval: 5m
+  path: ./cluster/infrastructure/velero-ui
+  prune: true
+  wait: true
+  timeout: 10m
+  dependsOn:
+    - name: velero-ui-secrets
+    - name: velero
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

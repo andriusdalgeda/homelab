@@ -15,5 +15,7 @@ resources:
   - tailscale.yaml
   - velero-secrets.yaml
   - velero.yaml
+  - velero-ui-secrets.yaml
+  - velero-ui.yaml
   - apps.yaml
   - flux-web.yaml
