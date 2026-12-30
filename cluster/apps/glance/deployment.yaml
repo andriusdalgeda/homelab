@@ -50,7 +50,7 @@ spec:
         # Same-origin gateway: /todoist/ serves the panel; all other routes go
         # to Glance. Existing Cloudflare Access/Tailscale access still applies.
         - name: todoist
-          image: node:24-alpine
+          image: node:26-alpine
           command: ["node", "/app/todoist/gateway.mjs"]
           ports:
             - name: gateway
