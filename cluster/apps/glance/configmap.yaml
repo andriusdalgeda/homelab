@@ -94,6 +94,9 @@ data:
                       - title: Forgejo
                         url: https://forgejo.andriusdalgeda.com/
                         icon: si:forgejo
+                      - title: Longhorn
+                        url: https://longhorn.andriusdalgeda.com/
+                        icon: si:longhorn
                   - title: Media
                     links:
                       - title: Audiobookshelf
