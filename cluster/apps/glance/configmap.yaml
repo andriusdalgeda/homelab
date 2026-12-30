@@ -97,6 +97,9 @@ data:
                       - title: Longhorn
                         url: https://longhorn.andriusdalgeda.com/
                         icon: si:longhorn
+                      - title: Velero
+                        url: https://velero.andriusdalgeda.com/
+                        icon: di:velero
                   - title: Media
                     links:
                       - title: Audiobookshelf
