@@ -8,6 +8,7 @@ resources:
   - velero.yaml
   - velero-ui.yaml
   - longhorn-system.yaml
+  - istio-system.yaml
   - keda.yaml
   - monitoring.yaml
   - tailscale.yaml
