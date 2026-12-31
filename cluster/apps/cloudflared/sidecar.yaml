@@ -1,0 +1,10 @@
+# The proxy only manages traffic to bentopdf, everything else passes straight through
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: cloudflared
+  namespace: cloudflared
+spec:
+  egress:
+    - hosts:
+        - bentopdf/*

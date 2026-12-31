@@ -1,0 +1,10 @@
+# Adds an Istio sidecar to the proxy of any Ingress labelled tailscale.com/proxy-class: istio
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: istio
+spec:
+  statefulSet:
+    pod:
+      labels:
+        sidecar.istio.io/inject: "true"

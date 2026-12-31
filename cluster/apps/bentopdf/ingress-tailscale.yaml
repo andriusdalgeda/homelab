@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: bentopdf-tailscale
   namespace: bentopdf
+  labels:
+    tailscale.com/proxy-class: istio
 spec:
   ingressClassName: tailscale
   tls:

@@ -1,0 +1,21 @@
+# Only cloudflared and the bentopdf tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: bentopdf
+  namespace: bentopdf
+spec:
+  selector:
+    matchLabels:
+      app: bentopdf
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-bentopdf-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "8080"

@@ -5,3 +5,4 @@ resources:
   - repository.yaml
   - helm-release.yaml
   - proxy-class.yaml
+  - proxy-class-istio.yaml

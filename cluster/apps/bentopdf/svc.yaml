@@ -8,6 +8,8 @@ spec:
     app: bentopdf
   ports:
     - name: http
+      # TCP so mTLS applies regardless of the Host header sent by cloudflared/tailscale
+      appProtocol: tcp
       port: 8080
       targetPort: http
   type: ClusterIP

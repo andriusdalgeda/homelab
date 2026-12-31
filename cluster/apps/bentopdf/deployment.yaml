@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: bentopdf
+        sidecar.istio.io/inject: "true"
     spec:
       containers:
         - name: bentopdf
