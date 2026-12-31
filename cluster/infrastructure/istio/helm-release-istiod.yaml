@@ -22,13 +22,3 @@ spec:
     # (or pods labelled sidecar.istio.io/inject=true) join the mesh
     sidecarInjectorWebhook:
       enableNamespacesByDefault: false
-    autoscaleEnabled: false
-    replicaCount: 1
-    resources:
-      requests:
-        cpu: 100m
-        memory: 256Mi
-    global:
-      # A PDB on a single replica would block node drains
-      defaultPodDisruptionBudget:
-        enabled: false
