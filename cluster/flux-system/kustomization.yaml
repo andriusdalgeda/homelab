@@ -12,6 +12,7 @@ resources:
   - monitoring-secrets.yaml
   - monitoring.yaml
   - istio.yaml
+  - kiali-secrets.yaml
   - kiali.yaml
   - tailscale-secrets.yaml
   - tailscale.yaml

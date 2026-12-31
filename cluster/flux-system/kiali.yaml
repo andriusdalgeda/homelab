@@ -11,6 +11,7 @@ spec:
   timeout: 10m
   dependsOn:
     - name: istio
+    - name: kiali-secrets
   sourceRef:
     kind: GitRepository
     name: flux-system

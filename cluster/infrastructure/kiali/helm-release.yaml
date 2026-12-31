@@ -15,11 +15,23 @@ spec:
         namespace: flux-system
   install:
     createNamespace: true
+  # client_id and issuer_uri
+  valuesFrom:
+    - kind: Secret
+      name: kiali-helm-values
+      valuesKey: values.yaml
   values:
     auth:
-      strategy: token
+      strategy: openid
+      openid:
+        username_claim: preferred_username
+        # Everyone who logs in shares Kiali's own read-only access
+        disable_rbac: true
     server:
       web_root: /
+      # web_fqdn is left unset so login works through both cloudflared and tailscale
+      web_schema: https
+      web_port: "443"
     external_services:
       prometheus:
         url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
