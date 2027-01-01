@@ -1,0 +1,14 @@
+# Each entry creates an Entra app registration named <prefix>-k8s-oauth
+#
+# prefix:         used for the app name and the key vault secret names
+# group:          display name of an existing Entra group whose direct members can log in
+#                 (re-run the workflow after changing who is in the group)
+# redirect_uris:  callback addresses the app logs in from
+# role:           (optional) app role given to the members, for apps that read roles
+# secret_version: (optional) increase by 1 to issue a new client secret
+apps:
+  - prefix: grafana
+    group: k8s-homelab-oauth
+    role: Admin
+    redirect_uris:
+      - https://grafana.andriusdalgeda.com/login/azuread

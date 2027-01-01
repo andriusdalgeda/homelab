@@ -37,14 +37,15 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 
 | Key Vault secret | Kubernetes target | Used by | Where to get it |
 | --- | --- | --- | --- |
-| `ACR-LOGIN-SERVER` | `azdo-agent/acr-pull-secret`, `flux-system/azdo-image-repository` | ACR image pulls and Flux image repository substitution | Azure Container Registry overview page. Example: `myregistry.azurecr.io`. |
-| `ACR-CLIENT-ID` | `azdo-agent/acr-pull-secret` | ACR pull authentication | Client ID of a service principal with `AcrPull` on the registry. |
-| `ACR-CLIENT-SECRET` | `azdo-agent/acr-pull-secret` | ACR pull authentication | Client secret for the same `AcrPull` service principal. |
+| `DOCKERHUB-USERNAME` | `azdo-agent/acr-pull-secret`, `flux-system/azdo-image-repository` | Docker Hub image pulls and Flux image repository substitution | Docker Hub account name that owns the `azdo-linux` image. |
+| `DOCKERHUB-TOKEN` | `azdo-agent/acr-pull-secret` | Docker Hub pull authentication | Docker Hub -> Account settings -> Personal access tokens. Create a token with read access. |
 | `AZP-URL` | `azdo-agent/azdo-agent-credentials` | Azure DevOps agent and KEDA scaler auth | Azure DevOps organization URL, for example `https://dev.azure.com/<org>`. Use organization-level URL, not project URL. |
 | `AZP-TOKEN` | `azdo-agent/azdo-agent-credentials` | Azure DevOps agent registration and KEDA queue checks | Azure DevOps PAT with `Agent Pools: Read & manage`. Store the plain PAT value. |
 | `AZP-POOL` | `azdo-agent/azdo-agent-credentials`, `flux-system/azdo-image-repository` | Azure DevOps agent pool and Flux substitution | Azure DevOps pool name from Organization settings -> Agent pools. |
 | `GRAFANA-ADMIN-USER` | `monitoring/grafana-admin-credentials` | Grafana admin login | Choose the admin username you want Grafana to use. |
 | `GRAFANA-ADMIN-PASSWORD` | `monitoring/grafana-admin-credentials` | Grafana admin login | Generate a strong password and store it in Key Vault. |
+| `KIALI-OPENID-CLIENTID` | `istio-system/kiali-helm-values` | Kiali Microsoft login | Application (client) ID on the Kiali app registration's overview page in Entra ID. |
+| `KIALI-OIDC-CLIENT-SECRET` | `istio-system/kiali` | Kiali Microsoft login | Client secret for the same app registration. Store the secret's Value, not its Secret ID. Restart Kiali after changing it. |
 | `PROXMOX-PVE-EXPORTER-CONFIG` | `monitoring/pve-exporter-config` | Proxmox API credentials for the PVE exporter | A single-line YAML configuration containing a read-only Proxmox API token. |
 | `PROXMOX-PROMETHEUS-SCRAPE-CONFIG` | `monitoring/prometheus-additional-scrape-configs` | Prometheus PVE scrape job | A single-line YAML configuration naming every Proxmox API endpoint. |
 | `TUNNEL-TOKEN` | `cloudflared/cloudflared-secret` | Cloudflare Tunnel | Cloudflare Zero Trust dashboard -> Networks -> Tunnels -> tunnel token. |
@@ -59,16 +60,52 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `LINKWARDEN-POSTGRES-PASSWORD` | `linkwarden/linkwarden-credentials` | Linkwarden PostgreSQL | Generate a URL-safe, high-entropy password. |
 | `LINKWARDEN-MEILI-MASTER-KEY` | `linkwarden/linkwarden-credentials` | Linkwarden Meilisearch | Generate a unique, high-entropy secret. |
 | `LINKWARDEN-API-KEY` | `glance/glance-linkwarden` | Glance Linkwarden widget | Create an API key in Linkwarden after the first user is set up. |
+| `TODOIST-API-KEY` | `glance/glance-todoist` | Glance Todoist widget | Todoist -> Settings -> Integrations -> Developer -> API token. |
+| `N8N-ENCRYPTION-KEY` | `n8n/n8n-credentials` | Encrypts the credentials saved in n8n | Generate a unique, high-entropy secret. Keep a copy: saved n8n credentials can't be decrypted if it changes or is lost. |
+| `N8N-RUNNERS-AUTH-TOKEN` | `n8n/n8n-credentials` | Authentication between n8n and its task runners | Generate a unique, high-entropy secret. |
 | `TAILSCALE-OAUTH-CLIENT-ID` | `tailscale/tailscale-operator-oauth` | Tailscale Kubernetes Operator | Tailscale admin console -> Settings -> OAuth clients. Create an OAuth client with write scopes for `General/Services`, `Devices/Core`, and `Keys/Auth Keys`, tagged as `tag:k8s-operator`. |
 | `TAILSCALE-OAUTH-CLIENT-SECRET` | `tailscale/tailscale-operator-oauth` | Tailscale Kubernetes Operator | Client secret for the same Tailscale OAuth client. Store the plain secret value. |
 | `UPTIME-KUMA-AZDO-PUSH-URL` | `azdo-agent/azdo-agent-monitoring` | Uptime Kuma push monitor for Azure DevOps agent health | Create a Push monitor in Uptime Kuma and store its full internal push URL, for example `http://uptime-kuma.uptime-kuma.svc.cluster.local:3001/api/push/<token>`. |
 | `SUBSCRIPTION-ID` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero Azure backup storage | Azure subscription ID containing the Velero backup resources. |
-| `TENANT-ID` | `velero/cloud-credentials` | Velero Azure auth | Microsoft Entra tenant ID for the Velero service principal. |
+| `TENANT-ID` | `velero/cloud-credentials`, `istio-system/kiali-helm-values` | Velero Azure auth and Kiali Microsoft login | Microsoft Entra ID overview page -> Tenant ID. |
 | `VELERO-CLIENT-ID` | `velero/cloud-credentials` | Velero Azure auth | Client ID of the Velero service principal. |
 | `VELERO-CLIENT-SECRET` | `velero/cloud-credentials` | Velero Azure auth | Client secret for the Velero service principal. |
 | `VELERO-BACKUP-RESOURCE-GROUP` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero backup location | Azure resource group containing the Velero storage account. |
 | `VELERO-STORAGE-ACCOUNT` | `velero/velero-helm-values` | Velero backup location | Azure Storage Account name used for Velero backups. |
 | `VELERO-BLOB-CONTAINER` | `velero/velero-helm-values` | Velero backup location | Blob container name inside the Velero storage account. |
+| `VELERO-UI-USERNAME` | `velero-ui/velero-ui-credentials` | Velero UI login | Choose the username you want Velero UI to use. |
+| `VELERO-UI-PASSWORD` | `velero-ui/velero-ui-credentials` | Velero UI login | Generate a strong password and store it in Key Vault. |
+| `VELERO-UI-PASS-PHRASE` | `velero-ui/velero-ui-credentials` | Velero UI secret passphrase | Generate a unique, high-entropy secret. |
+
+### Created by Terraform
+
+The Terraform workflow writes these to Key Vault for each app in
+`terraform/apps.yaml`. Do not create them by hand, as the workflow fails if
+they already exist.
+
+| Key Vault secret | Kubernetes target | Used by |
+| --- | --- | --- |
+| `GRAFANA-OPENID-CLIENTID` | Not used by the cluster yet | Grafana Microsoft login |
+| `GRAFANA-OIDC-CLIENT-SECRET` | Not used by the cluster yet | Grafana Microsoft login |
+
+To issue a new client secret, increase the app's `secret_version` in
+`terraform/apps.yaml`.
+
+## GitHub Actions Secrets
+
+Add these in the GitHub repository under Settings -> Secrets and variables ->
+Actions. They are not stored in Key Vault.
+
+| GitHub secret | Used by | Where to get it |
+| --- | --- | --- |
+| `AZURE_CLIENT_ID` | Terraform workflow | Application (client) ID of the app registration that GitHub logs in as. It uses a federated credential, so it has no client secret. |
+| `AZURE_TENANT_ID` | Terraform workflow | Microsoft Entra ID overview page -> Tenant ID. |
+| `AZURE_SUBSCRIPTION_ID` | Terraform workflow | ID of the subscription containing the Key Vault. |
+| `AZURE_KEYVAULT_ID` | Terraform workflow | Key Vault -> Properties -> Resource ID, starting with `/subscriptions/`. This is not the vault URL. |
+| `TF_STATE_STORAGE_ACCOUNT` | Terraform workflow | Name of the storage account that holds the Terraform state. |
+| `TF_STATE_CONTAINER` | Terraform workflow | Name of the private blob container for the Terraform state. The state contains client secrets in plain text, so restrict who can read it. |
+| `TELEGRAM_BOT_TOKEN` | New pull request notifications | Token that BotFather gives you when you create the Telegram bot. |
+| `TELEGRAM_CHAT_ID` | New pull request notifications | ID of the Telegram chat that receives the notifications. |
 
 ## Generated Kubernetes Secrets
 
@@ -78,19 +115,24 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | --- | --- | --- | --- |
 | `acr-pull-secret` | `azdo-agent` | `.dockerconfigjson` | `cluster/apps/azdo-agent/secrets/acr.yaml` |
 | `azdo-agent-credentials` | `azdo-agent` | `AZP-URL`, `AZP-TOKEN`, `AZP-POOL` | `cluster/apps/azdo-agent/secrets/azdo.yaml` |
-| `azdo-agent-monitoring` | `azdo-agent` | `KUMA-PUSH-URL` | `cluster/apps/azdo-agent/secrets/monitoring.yaml` |
+| `azdo-agent-monitoring` | `azdo-agent` | `UPTIME-KUMA-AZDO-PUSH-URL` | `cluster/apps/azdo-agent/secrets/monitoring.yaml` |
 | `azdo-image-repository` | `flux-system` | `IMAGE_REPO`, `AZP_POOL` | `cluster/infrastructure/external-secrets-resources/azdo-image-repository.yaml` |
 | `cloudflared-secret` | `cloudflared` | `TUNNEL-TOKEN` | `cluster/apps/cloudflared/secrets/tunnel.yaml` |
 | `remediarr-credentials` | `remediarr` | `SONARR_URL`, `SONARR_API_KEY`, `RADARR_URL`, `RADARR_API_KEY`, `SEERR_API_KEY`, `WEBHOOK_HEADER_VALUE` | `cluster/apps/remediarr/secrets/credentials.yaml` |
 | `git-credentials` | `obsidian` | `GIT-TOKEN` | `cluster/apps/obsidian/secrets/git.yaml` |
 | `linkwarden-credentials` | `linkwarden` | `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, `MEILI_MASTER_KEY` | `cluster/apps/linkwarden/secrets/credentials.yaml` |
 | `glance-linkwarden` | `glance` | `LINKWARDEN_API_KEY` | `cluster/apps/glance/secrets/linkwarden.yaml` |
+| `glance-todoist` | `glance` | `TODOIST_API_KEY` | `cluster/apps/glance/secrets/todoist.yaml` |
+| `n8n-credentials` | `n8n` | `N8N_ENCRYPTION_KEY`, `N8N_RUNNERS_AUTH_TOKEN` | `cluster/apps/n8n/secrets/credentials.yaml` |
+| `kiali` | `istio-system` | `oidc-secret` | `cluster/infrastructure/kiali/secrets/openid.yaml` |
+| `kiali-helm-values` | `istio-system` | `values.yaml` | `cluster/infrastructure/kiali/secrets/openid.yaml` |
 | `grafana-admin-credentials` | `monitoring` | `admin-user`, `admin-password` | `cluster/infrastructure/monitoring/secrets/grafana.yaml` |
 | `pve-exporter-config` | `monitoring` | `pve.yml` | `cluster/infrastructure/monitoring/secrets/pve-exporter.yaml` |
 | `prometheus-additional-scrape-configs` | `monitoring` | `pve.yaml` | `cluster/infrastructure/monitoring/secrets/pve-exporter.yaml` |
 | `tailscale-operator-oauth` | `tailscale` | `clientId`, `clientSecret` | `cluster/infrastructure/tailscale/secrets/oauth.yaml` |
 | `cloud-credentials` | `velero` | `cloud` | `cluster/infrastructure/velero/secrets/velero.yaml` |
 | `velero-helm-values` | `velero` | `values.yaml` | `cluster/infrastructure/velero/secrets/velero.yaml` |
+| `velero-ui-credentials` | `velero-ui` | `pass-phrase`, `username`, `password` | `cluster/infrastructure/velero-ui/secrets/credentials.yaml` |
 
 ## Proxmox Monitoring Configuration
 
