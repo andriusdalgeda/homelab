@@ -43,6 +43,11 @@ spec:
       grafana.ini:
         server:
           root_url: https://grafana.andriusdalgeda.com
+        # Microsoft login only: no password form, and no password access to the API
+        auth:
+          disable_login_form: true
+        auth.basic:
+          enabled: false
         auth.azuread:
           enabled: true
           name: Microsoft
@@ -50,6 +55,15 @@ spec:
           scopes: openid email profile
           # Only users given an app role by terraform/apps.yaml can log in
           role_attribute_strict: true
+      # The sidecars reload Grafana with the admin password, which no longer works. Dashboards
+      # are picked up within 30 seconds instead, and data sources when Grafana starts.
+      sidecar:
+        dashboards:
+          skipReload: true
+        datasources:
+          skipReload: true
+          initDatasources: true
+          watchMethod: LIST # Read once and exit, otherwise Grafana never starts
 
     prometheus:
       prometheusSpec:

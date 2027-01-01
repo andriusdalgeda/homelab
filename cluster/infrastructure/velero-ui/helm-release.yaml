@@ -24,24 +24,15 @@ spec:
           key: pass-phrase
       policies:
         enabled: true
-        # Everyone who can log in with Microsoft gets full access, same as the admin login
+        # Everyone who can log in with Microsoft gets full access
         value: |
           u,*,manage,all
     rbac:
       clusterAdministrator: false
     env:
+      # Microsoft login only. Password login is on unless this is set to false.
       - name: BASIC_AUTH_ENABLED
-        value: "true"
-      - name: BASIC_AUTH_USERNAME
-        valueFrom:
-          secretKeyRef:
-            name: velero-ui-credentials
-            key: username
-      - name: BASIC_AUTH_PASSWORD
-        valueFrom:
-          secretKeyRef:
-            name: velero-ui-credentials
-            key: password
+        value: "false"
       # The generic provider is used because the Microsoft one fails for accounts without a mailbox
       - name: OAUTH_AUTH_ENABLED
         value: "true"

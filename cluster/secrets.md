@@ -42,8 +42,8 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `AZP-URL` | `azdo-agent/azdo-agent-credentials` | Azure DevOps agent and KEDA scaler auth | Azure DevOps organization URL, for example `https://dev.azure.com/<org>`. Use organization-level URL, not project URL. |
 | `AZP-TOKEN` | `azdo-agent/azdo-agent-credentials` | Azure DevOps agent registration and KEDA queue checks | Azure DevOps PAT with `Agent Pools: Read & manage`. Store the plain PAT value. |
 | `AZP-POOL` | `azdo-agent/azdo-agent-credentials`, `flux-system/azdo-image-repository` | Azure DevOps agent pool and Flux substitution | Azure DevOps pool name from Organization settings -> Agent pools. |
-| `GRAFANA-ADMIN-USER` | `monitoring/grafana-admin-credentials` | Grafana admin login | Choose the admin username you want Grafana to use. |
-| `GRAFANA-ADMIN-PASSWORD` | `monitoring/grafana-admin-credentials` | Grafana admin login | Generate a strong password and store it in Key Vault. |
+| `GRAFANA-ADMIN-USER` | `monitoring/grafana-admin-credentials` | Grafana's built-in admin account. Password login is turned off, but the chart still needs it | Choose the admin username you want Grafana to use. |
+| `GRAFANA-ADMIN-PASSWORD` | `monitoring/grafana-admin-credentials` | Grafana's built-in admin account, as above | Generate a strong password and store it in Key Vault. |
 | `PROXMOX-PVE-EXPORTER-CONFIG` | `monitoring/pve-exporter-config` | Proxmox API credentials for the PVE exporter | A single-line YAML configuration containing a read-only Proxmox API token. |
 | `PROXMOX-PROMETHEUS-SCRAPE-CONFIG` | `monitoring/prometheus-additional-scrape-configs` | Prometheus PVE scrape job | A single-line YAML configuration naming every Proxmox API endpoint. |
 | `TUNNEL-TOKEN` | `cloudflared/cloudflared-secret` | Cloudflare Tunnel | Cloudflare Zero Trust dashboard -> Networks -> Tunnels -> tunnel token. |
@@ -71,8 +71,6 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `VELERO-BACKUP-RESOURCE-GROUP` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero backup location | Azure resource group containing the Velero storage account. |
 | `VELERO-STORAGE-ACCOUNT` | `velero/velero-helm-values` | Velero backup location | Azure Storage Account name used for Velero backups. |
 | `VELERO-BLOB-CONTAINER` | `velero/velero-helm-values` | Velero backup location | Blob container name inside the Velero storage account. |
-| `VELERO-UI-USERNAME` | `velero-ui/velero-ui-credentials` | Velero UI login | Choose the username you want Velero UI to use. |
-| `VELERO-UI-PASSWORD` | `velero-ui/velero-ui-credentials` | Velero UI login | Generate a strong password and store it in Key Vault. |
 | `VELERO-UI-PASS-PHRASE` | `velero-ui/velero-ui-credentials` | Velero UI secret passphrase | Generate a unique, high-entropy secret. |
 
 ### Created by Terraform
@@ -141,7 +139,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `tailscale-operator-oauth` | `tailscale` | `clientId`, `clientSecret` | `cluster/infrastructure/tailscale/secrets/oauth.yaml` |
 | `cloud-credentials` | `velero` | `cloud` | `cluster/infrastructure/velero/secrets/velero.yaml` |
 | `velero-helm-values` | `velero` | `values.yaml` | `cluster/infrastructure/velero/secrets/velero.yaml` |
-| `velero-ui-credentials` | `velero-ui` | `pass-phrase`, `username`, `password` | `cluster/infrastructure/velero-ui/secrets/credentials.yaml` |
+| `velero-ui-credentials` | `velero-ui` | `pass-phrase` | `cluster/infrastructure/velero-ui/secrets/credentials.yaml` |
 | `velero-ui-oauth` | `velero-ui` | `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OAUTH_AUTHORIZATION_URL`, `OAUTH_TOKEN_URL` | `cluster/infrastructure/velero-ui/secrets/openid.yaml` |
 | `flux-web-config` | `flux-system` | `config.yaml` | `cluster/infrastructure/flux-web/secrets/openid.yaml` |
 
