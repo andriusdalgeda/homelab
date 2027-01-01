@@ -37,7 +37,7 @@ apps:
   - prefix: abs
     group: k8s-homelab-oauth
     redirect_uris:
-      - https://abs.andriusdalgeda.com/auth/openid/callback
-      - https://abs.andriusdalgeda.com/auth/openid/mobile-redirect
-      - https://abs.taile6b0e8.ts.net/auth/openid/callback
-      - https://abs.taile6b0e8.ts.net/auth/openid/mobile-redirect
+      - https://abs.andriusdalgeda.com/audiobookshelf/auth/openid/callback
+      - https://abs.andriusdalgeda.com/audiobookshelf/auth/openid/mobile-redirect
+      - https://abs.taile6b0e8.ts.net/audiobookshelf/auth/openid/callback
+      - https://abs.taile6b0e8.ts.net/audiobookshelf/auth/openid/mobile-redirect
