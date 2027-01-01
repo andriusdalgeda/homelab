@@ -11,6 +11,7 @@ spec:
   timeout: 10m
   dependsOn:
     - name: infrastructure
+    - name: flux-web-secrets
   sourceRef:
     kind: GitRepository
     name: flux-system

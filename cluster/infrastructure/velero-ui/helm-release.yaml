@@ -22,6 +22,11 @@ spec:
         secretPassPhrase:
           existingSecret: velero-ui-credentials
           key: pass-phrase
+      policies:
+        enabled: true
+        # Everyone who can log in with Microsoft gets full access, same as the admin login
+        value: |
+          u,*,manage,all
     rbac:
       clusterAdministrator: false
     env:
@@ -37,3 +42,18 @@ spec:
           secretKeyRef:
             name: velero-ui-credentials
             key: password
+      # The generic provider is used because the Microsoft one fails for accounts without a mailbox
+      - name: OAUTH_AUTH_ENABLED
+        value: "true"
+      - name: OAUTH_NAME
+        value: Microsoft
+      - name: OAUTH_OAUTH_SCOPE
+        value: openid profile email
+      - name: OAUTH_USER_INFO_URL
+        value: https://graph.microsoft.com/oidc/userinfo
+      - name: OAUTH_REDIRECT_URI
+        value: https://velero.andriusdalgeda.com/login
+    # Client ID, client secret and tenant URLs
+    envFrom:
+      - secretRef:
+          name: velero-ui-oauth

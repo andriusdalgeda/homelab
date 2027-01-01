@@ -19,3 +19,5 @@ spec:
     web:
       enabled: true
       serverOnly: true
+      # Microsoft login, see secrets/openid.yaml
+      configSecretName: flux-web-config

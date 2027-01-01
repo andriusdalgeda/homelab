@@ -20,3 +20,24 @@ apps:
     redirect_uris:
       - https://kiali.andriusdalgeda.com
       - https://kiali.taile6b0e8.ts.net
+
+  # Gives read-only access in Flux, see cluster/infrastructure/flux-web/rbac.yaml
+  - prefix: flux-web
+    group: k8s-homelab-oauth
+    role: flux-web-user
+    redirect_uris:
+      - https://flux.andriusdalgeda.com/oauth2/callback
+
+  - prefix: velero-ui
+    group: k8s-homelab-oauth
+    redirect_uris:
+      - https://velero.andriusdalgeda.com/login
+
+  # mobile-redirect is used by the phone app
+  - prefix: abs
+    group: k8s-homelab-oauth
+    redirect_uris:
+      - https://abs.andriusdalgeda.com/auth/openid/callback
+      - https://abs.andriusdalgeda.com/auth/openid/mobile-redirect
+      - https://abs.taile6b0e8.ts.net/auth/openid/callback
+      - https://abs.taile6b0e8.ts.net/auth/openid/mobile-redirect

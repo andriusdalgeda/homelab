@@ -21,4 +21,5 @@ resources:
   - velero-ui-secrets.yaml
   - velero-ui.yaml
   - apps.yaml
+  - flux-web-secrets.yaml
   - flux-web.yaml

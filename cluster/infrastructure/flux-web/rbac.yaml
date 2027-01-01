@@ -1,0 +1,14 @@
+# Read-only access for people who log in with Microsoft. To also allow actions such as
+# reconcile, suspend and restart, change the roleRef to flux-web-admin.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: flux-web-oauth-users
+subjects:
+  - kind: Group
+    name: flux-web-user # The role set in terraform/apps.yaml
+    apiGroup: rbac.authorization.k8s.io
+roleRef:
+  kind: ClusterRole
+  name: flux-web-user
+  apiGroup: rbac.authorization.k8s.io

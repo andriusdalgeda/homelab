@@ -65,7 +65,7 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `TAILSCALE-OAUTH-CLIENT-SECRET` | `tailscale/tailscale-operator-oauth` | Tailscale Kubernetes Operator | Client secret for the same Tailscale OAuth client. Store the plain secret value. |
 | `UPTIME-KUMA-AZDO-PUSH-URL` | `azdo-agent/azdo-agent-monitoring` | Uptime Kuma push monitor for Azure DevOps agent health | Create a Push monitor in Uptime Kuma and store its full internal push URL, for example `http://uptime-kuma.uptime-kuma.svc.cluster.local:3001/api/push/<token>`. |
 | `SUBSCRIPTION-ID` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero Azure backup storage | Azure subscription ID containing the Velero backup resources. |
-| `TENANT-ID` | `velero/cloud-credentials`, `istio-system/kiali-helm-values`, `monitoring/grafana-oauth` | Velero Azure auth, Kiali and Grafana Microsoft login | Microsoft Entra ID overview page -> Tenant ID. |
+| `TENANT-ID` | `velero/cloud-credentials`, `istio-system/kiali-helm-values`, `monitoring/grafana-oauth`, `flux-system/flux-web-config`, `velero-ui/velero-ui-oauth` | Velero Azure auth and Microsoft login for Kiali, Grafana, Flux and Velero UI | Microsoft Entra ID overview page -> Tenant ID. |
 | `VELERO-CLIENT-ID` | `velero/cloud-credentials` | Velero Azure auth | Client ID of the Velero service principal. |
 | `VELERO-CLIENT-SECRET` | `velero/cloud-credentials` | Velero Azure auth | Client secret for the Velero service principal. |
 | `VELERO-BACKUP-RESOURCE-GROUP` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero backup location | Azure resource group containing the Velero storage account. |
@@ -87,9 +87,17 @@ they already exist.
 | `GRAFANA-OIDC-CLIENT-SECRET` | `monitoring/grafana-oauth` | Grafana Microsoft login |
 | `KIALI-OPENID-CLIENTID` | `istio-system/kiali-helm-values` | Kiali Microsoft login |
 | `KIALI-OIDC-CLIENT-SECRET` | `istio-system/kiali` | Kiali Microsoft login |
+| `FLUX-WEB-OPENID-CLIENTID` | `flux-system/flux-web-config` | Flux web UI Microsoft login |
+| `FLUX-WEB-OIDC-CLIENT-SECRET` | `flux-system/flux-web-config` | Flux web UI Microsoft login |
+| `VELERO-UI-OPENID-CLIENTID` | `velero-ui/velero-ui-oauth` | Velero UI Microsoft login |
+| `VELERO-UI-OIDC-CLIENT-SECRET` | `velero-ui/velero-ui-oauth` | Velero UI Microsoft login |
+| `ABS-OPENID-CLIENTID` | None, entered in Audiobookshelf's settings | Audiobookshelf Microsoft login |
+| `ABS-OIDC-CLIENT-SECRET` | None, entered in Audiobookshelf's settings | Audiobookshelf Microsoft login |
 
 To issue a new client secret, increase the app's `secret_version` in
 `terraform/apps.yaml`, then restart the app once the new value has synced.
+Flux picks it up without a restart. For Audiobookshelf, paste the new value into its
+authentication settings.
 
 ## GitHub Actions Secrets
 
@@ -134,6 +142,8 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `cloud-credentials` | `velero` | `cloud` | `cluster/infrastructure/velero/secrets/velero.yaml` |
 | `velero-helm-values` | `velero` | `values.yaml` | `cluster/infrastructure/velero/secrets/velero.yaml` |
 | `velero-ui-credentials` | `velero-ui` | `pass-phrase`, `username`, `password` | `cluster/infrastructure/velero-ui/secrets/credentials.yaml` |
+| `velero-ui-oauth` | `velero-ui` | `OAUTH_CLIENT_ID`, `OAUTH_CLIENT_SECRET`, `OAUTH_AUTHORIZATION_URL`, `OAUTH_TOKEN_URL` | `cluster/infrastructure/velero-ui/secrets/openid.yaml` |
+| `flux-web-config` | `flux-system` | `config.yaml` | `cluster/infrastructure/flux-web/secrets/openid.yaml` |
 
 ## Proxmox Monitoring Configuration
 
