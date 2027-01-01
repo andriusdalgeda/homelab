@@ -54,6 +54,9 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `SEERR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Seerr API | Seerr -> Settings -> General -> API Key. Seerr's URL is set to the internal cluster Service in the deployment. |
 | `REMEDIARR-WEBHOOK-TOKEN` | `remediarr/remediarr-credentials` | Remediarr webhook authentication | Generate a unique, nonempty token (for example with `openssl rand -hex 32`). Use the identical value in Seerr's webhook Authorization Header field. See [Remediarr setup](apps/remediarr/README.md). |
 | `GIT-TOKEN` | `obsidian/git-credentials` | Obsidian Git backup/restore jobs | Git provider PAT with access to the Obsidian backup repository. |
+| `HEALTHLOG-POSTGRES-PASSWORD` | `healthlog/healthlog-credentials` | HealthLog PostgreSQL | Generate with `openssl rand -hex 32`. It is part of a connection URL, so it must be URL-safe. |
+| `HEALTHLOG-ENCRYPTION-KEY` | `healthlog/healthlog-credentials` | Encrypts the health data saved in HealthLog | Generate with `openssl rand -hex 32`. Keep a copy: the database and its backups can't be read if it changes or is lost. |
+| `HEALTHLOG-API-TOKEN-HMAC-KEY` | `healthlog/healthlog-credentials` | HealthLog session and API token signing | Generate with `openssl rand -hex 32`. Changing it signs everyone out. |
 | `LINKWARDEN-NEXTAUTH-SECRET` | `linkwarden/linkwarden-credentials` | Linkwarden session signing | Generate a unique, high-entropy secret. |
 | `LINKWARDEN-POSTGRES-PASSWORD` | `linkwarden/linkwarden-credentials` | Linkwarden PostgreSQL | Generate a URL-safe, high-entropy password. |
 | `LINKWARDEN-MEILI-MASTER-KEY` | `linkwarden/linkwarden-credentials` | Linkwarden Meilisearch | Generate a unique, high-entropy secret. |
@@ -126,6 +129,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `cloudflared-secret` | `cloudflared` | `TUNNEL-TOKEN` | `cluster/apps/cloudflared/secrets/tunnel.yaml` |
 | `remediarr-credentials` | `remediarr` | `SONARR_URL`, `SONARR_API_KEY`, `RADARR_URL`, `RADARR_API_KEY`, `SEERR_API_KEY`, `WEBHOOK_HEADER_VALUE` | `cluster/apps/remediarr/secrets/credentials.yaml` |
 | `git-credentials` | `obsidian` | `GIT-TOKEN` | `cluster/apps/obsidian/secrets/git.yaml` |
+| `healthlog-credentials` | `healthlog` | `POSTGRES_PASSWORD`, `ENCRYPTION_KEY`, `API_TOKEN_HMAC_KEY` | `cluster/apps/healthlog/secrets/credentials.yaml` |
 | `linkwarden-credentials` | `linkwarden` | `NEXTAUTH_SECRET`, `POSTGRES_PASSWORD`, `MEILI_MASTER_KEY` | `cluster/apps/linkwarden/secrets/credentials.yaml` |
 | `glance-linkwarden` | `glance` | `LINKWARDEN_API_KEY` | `cluster/apps/glance/secrets/linkwarden.yaml` |
 | `glance-todoist` | `glance` | `TODOIST_API_KEY` | `cluster/apps/glance/secrets/todoist.yaml` |

@@ -33,6 +33,7 @@ flowchart TB
             veleroui[Velero UI 🔑]
             glance[Glance]
             bentopdf[BentoPDF]
+            healthlog[HealthLog]
             longhornui[Longhorn UI]
         end
 
@@ -51,7 +52,7 @@ flowchart TB
     classDef edge fill:#dbeafe,stroke:#2563eb,color:#1e3a8a
     classDef app fill:#dcfce7,stroke:#16a34a,color:#14532d
     class internet,tailnet,cloudflare,tailscale,cloudflared,proxies edge
-    class grafana,fluxui,uptime,seerr,prowlarr,remediarr,abs,kiali,veleroui,glance,bentopdf,longhornui,flaresolverr app
+    class grafana,fluxui,uptime,seerr,prowlarr,remediarr,abs,kiali,veleroui,glance,bentopdf,healthlog,longhornui,flaresolverr app
 ```
 
 ## Platform

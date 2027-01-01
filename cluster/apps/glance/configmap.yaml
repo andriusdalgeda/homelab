@@ -105,7 +105,10 @@ data:
                         icon: di:bentopdf
                       - title: Kiali
                         url: https://kiali.andriusdalgeda.com/
-                        icon: si:kubernetes   
+                        icon: si:kubernetes
+                      - title: Healthlog
+                        url: https://health.andriusdalgeda.com/
+                        icon: di:healthlog
                   - title: Media
                     links:
                       - title: Audiobookshelf

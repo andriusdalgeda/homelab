@@ -1,0 +1,20 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: healthlog-tailscale
+  namespace: healthlog
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - healthlog
+  rules:
+    - http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: healthlog
+                port:
+                  number: 3000

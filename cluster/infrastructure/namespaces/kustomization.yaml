@@ -23,3 +23,4 @@ resources:
   - n8n.yaml
   - glance.yaml
   - linkwarden.yaml
+  - healthlog.yaml

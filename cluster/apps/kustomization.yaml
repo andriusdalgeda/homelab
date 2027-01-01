@@ -15,5 +15,6 @@ resources:
   # ./forgejo
   # ./paperless
   - ./glance
+  - ./healthlog
   # - ./linkwarden
   # - ./n8n

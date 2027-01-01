@@ -36,4 +36,6 @@ data:
         service: http://velero-ui.velero-ui.svc.cluster.local:3000
       - hostname: kiali.andriusdalgeda.com
         service: http://kiali.istio-system.svc.cluster.local:20001
+      - hostname: health.andriusdalgeda.com
+        service: http://healthlog.healthlog.svc.cluster.local:3000
       - service: http_status:404

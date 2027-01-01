@@ -1,0 +1,85 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: healthlog
+  namespace: healthlog
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: healthlog
+  template:
+    metadata:
+      labels:
+        app: healthlog
+    spec:
+      terminationGracePeriodSeconds: 120
+      securityContext:
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+      containers:
+        - name: healthlog
+          image: ghcr.io/mbombeck/healthlog:v1.50.3
+          ports:
+            - name: http
+              containerPort: 3000
+          envFrom:
+            - secretRef:
+                name: healthlog-credentials
+          env:
+            - name: DATABASE_URL
+              value: postgresql://healthlog:$(POSTGRES_PASSWORD)@healthlog-postgres:5432/healthlog?schema=public&connection_limit=20&pool_timeout=20
+            - name: APP_URL
+              value: https://health.andriusdalgeda.com
+            - name: NEXT_PUBLIC_APP_URL
+              value: https://health.andriusdalgeda.com
+            - name: HEALTHLOG_PROCESS_TYPE
+              value: all
+            # Kubernetes sets this to the pod name, which the server would listen on
+            - name: HOSTNAME
+              value: 0.0.0.0
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL
+            runAsNonRoot: true
+            runAsUser: 1001
+            runAsGroup: 1001
+          resources:
+            requests:
+              cpu: 100m
+              memory: 768Mi
+            limits:
+              memory: 1536Mi
+          volumeMounts:
+            - name: backups
+              mountPath: /var/lib/healthlog/backups
+          # Migrations run before the server starts, allow up to 15 minutes
+          startupProbe:
+            httpGet:
+              path: /api/version
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 90
+          livenessProbe:
+            httpGet:
+              path: /api/version
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: http
+            periodSeconds: 15
+            timeoutSeconds: 5
+            failureThreshold: 4
+      volumes:
+        - name: backups
+          persistentVolumeClaim:
+            claimName: healthlog-backups
