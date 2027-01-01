@@ -103,6 +103,9 @@ data:
                       - title: BentoPDF
                         url: https://pdf.andriusdalgeda.com/
                         icon: di:bentopdf
+                      - title: Kiali
+                        url: https://kiali.andriusdalgeda.com/
+                        icon: si:kubernetes   
                   - title: Media
                     links:
                       - title: Audiobookshelf
