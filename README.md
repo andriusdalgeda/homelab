@@ -99,6 +99,20 @@ flowchart TB
     class flux,eso,workloads,istio,prometheus,longhorn,velero platform
 ```
 
+## Updates
+
+[Renovate](https://docs.renovatebot.com) keeps versions up to date. It checks the Helm
+charts and container images in `cluster/`, along with the Terraform providers and GitHub
+Actions, and opens pull requests when new versions are released.
+
+- Updates are grouped together, with major versions in a separate pull request.
+- A Telegram message is sent when a pull request is opened.
+- Nothing is merged automatically. Once merged, Flux deploys changes in `cluster/`, and
+  GitHub Actions applies changes in `terraform/`.
+
+The Dependency Dashboard issue in this repository lists everything pending. Settings are in
+[`renovate.json`](renovate.json).
+
 ## More information
 
 - [Secrets](cluster/secrets.md)

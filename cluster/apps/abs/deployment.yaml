@@ -20,7 +20,7 @@ spec:
             value: "1"
       containers:
         - name: abs
-          image: ghcr.io/advplyr/audiobookshelf:latest
+          image: ghcr.io/advplyr/audiobookshelf:3.0.1
           ports:
             - containerPort: 5000
           env:
