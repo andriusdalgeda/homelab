@@ -12,3 +12,11 @@ apps:
     role: Admin
     redirect_uris:
       - https://grafana.andriusdalgeda.com/login/azuread
+      - https://grafana.taile6b0e8.ts.net/login/azuread
+
+  - prefix: kiali
+    group: k8s-homelab-oauth
+    role: Admin
+    redirect_uris:
+      - https://kiali.andriusdalgeda.com
+      - https://kiali.taile6b0e8.ts.net

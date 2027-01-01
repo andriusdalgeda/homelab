@@ -197,9 +197,9 @@ Then open the app through Cloudflare and Tailscale. Use the full Tailscale addre
 
 Available at <https://kiali.andriusdalgeda.com> and at its full `.ts.net` address on
 the tailnet. Log in with Microsoft Entra ID; access is read-only for everyone. Both
-addresses must be registered as redirect URIs, without a trailing slash, in the
-`kiali` app registration. Its client secret expires, so renew it in Key Vault as
-`KIALI-OIDC-CLIENT-SECRET`.
+addresses must be listed in `terraform/apps.yaml`, without a trailing slash. The client
+secret expires: to renew it, increase `secret_version` there, then restart Kiali once the
+new value has synced.
 
 For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 

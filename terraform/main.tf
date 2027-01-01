@@ -39,10 +39,6 @@ resource "azuread_application" "app" {
   sign_in_audience = "AzureADMyOrg"
   owners           = [data.azuread_client_config.current.object_id]
 
-  web {
-    redirect_uris = each.value.redirect_uris
-  }
-
   dynamic "app_role" {
     for_each = each.value.role == null ? [] : [each.value.role]
 
@@ -54,6 +50,27 @@ resource "azuread_application" "app" {
       value                = app_role.value
     }
   }
+
+  lifecycle {
+    ignore_changes = [web] # Managed by azuread_application_redirect_uris below
+  }
+}
+
+# Separate from the app because azuread_application rejects addresses without a path,
+# such as https://kiali.andriusdalgeda.com
+resource "azuread_application_redirect_uris" "web" {
+  for_each = local.apps
+
+  application_id = azuread_application.app[each.key].id
+  type           = "Web"
+  redirect_uris  = each.value.redirect_uris
+}
+
+# Grafana's addresses were first created as part of the app. Delete this block once it
+# has been applied.
+import {
+  to = azuread_application_redirect_uris.web["grafana"]
+  id = "${azuread_application.app["grafana"].id}/redirectUris/Web"
 }
 
 resource "azuread_service_principal" "app" {

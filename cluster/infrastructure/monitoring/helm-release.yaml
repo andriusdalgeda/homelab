@@ -38,6 +38,18 @@ spec:
         size: 2Gi
       service:
         type: ClusterIP
+      envFromSecrets:
+        - name: grafana-oauth
+      grafana.ini:
+        server:
+          root_url: https://grafana.andriusdalgeda.com
+        auth.azuread:
+          enabled: true
+          name: Microsoft
+          client_authentication: client_secret_post
+          scopes: openid email profile
+          # Only users given an app role by terraform/apps.yaml can log in
+          role_attribute_strict: true
 
     prometheus:
       prometheusSpec:

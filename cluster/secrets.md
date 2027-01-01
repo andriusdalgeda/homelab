@@ -44,8 +44,6 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `AZP-POOL` | `azdo-agent/azdo-agent-credentials`, `flux-system/azdo-image-repository` | Azure DevOps agent pool and Flux substitution | Azure DevOps pool name from Organization settings -> Agent pools. |
 | `GRAFANA-ADMIN-USER` | `monitoring/grafana-admin-credentials` | Grafana admin login | Choose the admin username you want Grafana to use. |
 | `GRAFANA-ADMIN-PASSWORD` | `monitoring/grafana-admin-credentials` | Grafana admin login | Generate a strong password and store it in Key Vault. |
-| `KIALI-OPENID-CLIENTID` | `istio-system/kiali-helm-values` | Kiali Microsoft login | Application (client) ID on the Kiali app registration's overview page in Entra ID. |
-| `KIALI-OIDC-CLIENT-SECRET` | `istio-system/kiali` | Kiali Microsoft login | Client secret for the same app registration. Store the secret's Value, not its Secret ID. Restart Kiali after changing it. |
 | `PROXMOX-PVE-EXPORTER-CONFIG` | `monitoring/pve-exporter-config` | Proxmox API credentials for the PVE exporter | A single-line YAML configuration containing a read-only Proxmox API token. |
 | `PROXMOX-PROMETHEUS-SCRAPE-CONFIG` | `monitoring/prometheus-additional-scrape-configs` | Prometheus PVE scrape job | A single-line YAML configuration naming every Proxmox API endpoint. |
 | `TUNNEL-TOKEN` | `cloudflared/cloudflared-secret` | Cloudflare Tunnel | Cloudflare Zero Trust dashboard -> Networks -> Tunnels -> tunnel token. |
@@ -67,7 +65,7 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `TAILSCALE-OAUTH-CLIENT-SECRET` | `tailscale/tailscale-operator-oauth` | Tailscale Kubernetes Operator | Client secret for the same Tailscale OAuth client. Store the plain secret value. |
 | `UPTIME-KUMA-AZDO-PUSH-URL` | `azdo-agent/azdo-agent-monitoring` | Uptime Kuma push monitor for Azure DevOps agent health | Create a Push monitor in Uptime Kuma and store its full internal push URL, for example `http://uptime-kuma.uptime-kuma.svc.cluster.local:3001/api/push/<token>`. |
 | `SUBSCRIPTION-ID` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero Azure backup storage | Azure subscription ID containing the Velero backup resources. |
-| `TENANT-ID` | `velero/cloud-credentials`, `istio-system/kiali-helm-values` | Velero Azure auth and Kiali Microsoft login | Microsoft Entra ID overview page -> Tenant ID. |
+| `TENANT-ID` | `velero/cloud-credentials`, `istio-system/kiali-helm-values`, `monitoring/grafana-oauth` | Velero Azure auth, Kiali and Grafana Microsoft login | Microsoft Entra ID overview page -> Tenant ID. |
 | `VELERO-CLIENT-ID` | `velero/cloud-credentials` | Velero Azure auth | Client ID of the Velero service principal. |
 | `VELERO-CLIENT-SECRET` | `velero/cloud-credentials` | Velero Azure auth | Client secret for the Velero service principal. |
 | `VELERO-BACKUP-RESOURCE-GROUP` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero backup location | Azure resource group containing the Velero storage account. |
@@ -85,11 +83,13 @@ they already exist.
 
 | Key Vault secret | Kubernetes target | Used by |
 | --- | --- | --- |
-| `GRAFANA-OPENID-CLIENTID` | Not used by the cluster yet | Grafana Microsoft login |
-| `GRAFANA-OIDC-CLIENT-SECRET` | Not used by the cluster yet | Grafana Microsoft login |
+| `GRAFANA-OPENID-CLIENTID` | `monitoring/grafana-oauth` | Grafana Microsoft login |
+| `GRAFANA-OIDC-CLIENT-SECRET` | `monitoring/grafana-oauth` | Grafana Microsoft login |
+| `KIALI-OPENID-CLIENTID` | `istio-system/kiali-helm-values` | Kiali Microsoft login |
+| `KIALI-OIDC-CLIENT-SECRET` | `istio-system/kiali` | Kiali Microsoft login |
 
 To issue a new client secret, increase the app's `secret_version` in
-`terraform/apps.yaml`.
+`terraform/apps.yaml`, then restart the app once the new value has synced.
 
 ## GitHub Actions Secrets
 
@@ -127,6 +127,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `kiali` | `istio-system` | `oidc-secret` | `cluster/infrastructure/kiali/secrets/openid.yaml` |
 | `kiali-helm-values` | `istio-system` | `values.yaml` | `cluster/infrastructure/kiali/secrets/openid.yaml` |
 | `grafana-admin-credentials` | `monitoring` | `admin-user`, `admin-password` | `cluster/infrastructure/monitoring/secrets/grafana.yaml` |
+| `grafana-oauth` | `monitoring` | `GF_AUTH_AZUREAD_CLIENT_ID`, `GF_AUTH_AZUREAD_CLIENT_SECRET`, `GF_AUTH_AZUREAD_AUTH_URL`, `GF_AUTH_AZUREAD_TOKEN_URL`, `GF_AUTH_AZUREAD_ALLOWED_ORGANIZATIONS` | `cluster/infrastructure/monitoring/secrets/grafana.yaml` |
 | `pve-exporter-config` | `monitoring` | `pve.yml` | `cluster/infrastructure/monitoring/secrets/pve-exporter.yaml` |
 | `prometheus-additional-scrape-configs` | `monitoring` | `pve.yaml` | `cluster/infrastructure/monitoring/secrets/pve-exporter.yaml` |
 | `tailscale-operator-oauth` | `tailscale` | `clientId`, `clientSecret` | `cluster/infrastructure/tailscale/secrets/oauth.yaml` |
