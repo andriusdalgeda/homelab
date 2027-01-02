@@ -1,0 +1,22 @@
+# Only Prometheus, the Kubernetes API and the site in serviceentry.yaml. Kiali reaches istiod
+# through the Kubernetes API.
+# The selector is required: without it, this would replace the default for every namespace.
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: kiali
+  namespace: istio-system
+spec:
+  workloadSelector:
+    labels:
+      app.kubernetes.io/name: kiali
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        # Kubernetes API
+        - default/kubernetes.default.svc.cluster.local
+        # Traffic data
+        - monitoring/kube-prometheus-stack-prometheus.monitoring.svc.cluster.local
+        # Site in serviceentry.yaml
+        - ./login.microsoftonline.com

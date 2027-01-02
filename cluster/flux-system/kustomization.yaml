@@ -13,6 +13,7 @@ resources:
   - monitoring.yaml
   - logging.yaml
   - istio.yaml
+  - monitoring-istio.yaml
   - kiali-secrets.yaml
   - kiali.yaml
   - tailscale-secrets.yaml

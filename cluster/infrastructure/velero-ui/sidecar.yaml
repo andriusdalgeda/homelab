@@ -1,0 +1,18 @@
+# Only the Kubernetes API and the sites in serviceentry.yaml
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: velero-ui
+  namespace: velero-ui
+spec:
+  workloadSelector:
+    labels:
+      app.kubernetes.io/name: velero-ui
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        # Kubernetes API
+        - default/kubernetes.default.svc.cluster.local
+        # Sites in serviceentry.yaml
+        - "./*"

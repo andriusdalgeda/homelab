@@ -1,0 +1,22 @@
+# Only cloudflared and the kiali tailscale proxy are allowed, anything else is denied
+# Istio's own namespace applies to every namespace, so the selector must only match Kiali.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: kiali
+  namespace: istio-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: kiali
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-kiali-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "20001"

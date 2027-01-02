@@ -1,0 +1,24 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Add the site here, and in sidecar.yaml, when adding a data source. To install or update plugins,
+# also add storage.googleapis.com, which is where Grafana downloads them from.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Microsoft login
+    - login.microsoftonline.com
+    # Azure Monitor data source
+    - management.azure.com
+    # Update check, dashboards and plugin catalogue
+    - grafana.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

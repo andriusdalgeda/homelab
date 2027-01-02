@@ -1,0 +1,25 @@
+# Only the data sources, the Kubernetes API and the sites in serviceentry.yaml.
+# This namespace is shared, so each service and site is listed by name instead of "./*".
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  workloadSelector:
+    labels:
+      app.kubernetes.io/name: grafana
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        # Kubernetes API
+        - default/kubernetes.default.svc.cluster.local
+        # Data sources
+        - ./kube-prometheus-stack-prometheus.monitoring.svc.cluster.local
+        - ./kube-prometheus-stack-alertmanager.monitoring.svc.cluster.local
+        - ./loki.monitoring.svc.cluster.local
+        # Sites in serviceentry.yaml
+        - ./login.microsoftonline.com
+        - ./management.azure.com
+        - ./grafana.com

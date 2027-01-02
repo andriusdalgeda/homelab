@@ -38,6 +38,14 @@ spec:
         size: 2Gi
       service:
         type: ClusterIP
+        # TCP so mTLS applies regardless of the Host header sent by cloudflared
+        appProtocol: tcp
+      podLabels:
+        sidecar.istio.io/inject: "true"
+      # Prometheus can't connect to Grafana directly, as it has no sidecar. Instead, Grafana's
+      # sidecar reads the metrics using the prometheus.io annotations and adds them to its own.
+      serviceMonitor:
+        enabled: false
       additionalDataSources:
         - name: Loki
           type: loki
@@ -47,6 +55,9 @@ spec:
       # Data sources are only read at startup: change this to restart Grafana after editing them
       podAnnotations:
         datasources-revision: loki
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "3000"
+        prometheus.io/path: /metrics
       envFromSecrets:
         - name: grafana-oauth
       grafana.ini:

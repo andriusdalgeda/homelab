@@ -73,7 +73,7 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `VELERO-CLIENT-ID` | `velero/cloud-credentials` | Velero Azure auth | Client ID of the Velero service principal. |
 | `VELERO-CLIENT-SECRET` | `velero/cloud-credentials` | Velero Azure auth | Client secret for the Velero service principal. |
 | `VELERO-BACKUP-RESOURCE-GROUP` | `velero/cloud-credentials`, `velero/velero-helm-values` | Velero backup location | Azure resource group containing the Velero storage account. |
-| `VELERO-STORAGE-ACCOUNT` | `velero/velero-helm-values` | Velero backup location | Azure Storage Account name used for Velero backups. |
+| `VELERO-STORAGE-ACCOUNT` | `velero/velero-helm-values`, `flux-system/velero-ui-storage` | Velero backup location, and the Istio rule letting Velero UI read backup logs | Azure Storage Account name used for Velero backups. |
 | `VELERO-BLOB-CONTAINER` | `velero/velero-helm-values` | Velero backup location | Blob container name inside the Velero storage account. |
 | `VELERO-UI-PASS-PHRASE` | `velero-ui/velero-ui-credentials` | Velero UI secret passphrase | Generate a unique, high-entropy secret. |
 
@@ -128,6 +128,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `azdo-agent-monitoring` | `azdo-agent` | `UPTIME-KUMA-AZDO-PUSH-URL` | `cluster/apps/azdo-agent/secrets/monitoring.yaml` |
 | `azdo-image-repository` | `flux-system` | `IMAGE_REPO`, `AZP_POOL` | `cluster/infrastructure/external-secrets-resources/azdo-image-repository.yaml` |
 | `media-servers` | `flux-system` | `<NAME>_HOST`, `<NAME>_ADDRESSES`, `<NAME>_PORT`, `<NAME>_PROTOCOL` and `<NAME>_RESOLUTION` for `SONARR`, `RADARR` and `PLEX` | `cluster/infrastructure/external-secrets-resources/media-servers.yaml` |
+| `velero-ui-storage` | `flux-system` | `VELERO_STORAGE_ACCOUNT` | `cluster/infrastructure/velero-ui/secrets/storage.yaml` |
 | `cloudflared-secret` | `cloudflared` | `TUNNEL-TOKEN` | `cluster/apps/cloudflared/secrets/tunnel.yaml` |
 | `remediarr-credentials` | `remediarr` | `SONARR_URL`, `SONARR_API_KEY`, `RADARR_URL`, `RADARR_API_KEY`, `SEERR_API_KEY`, `WEBHOOK_HEADER_VALUE` | `cluster/apps/remediarr/secrets/credentials.yaml` |
 | `git-credentials` | `obsidian` | `GIT-TOKEN` | `cluster/apps/obsidian/secrets/git.yaml` |

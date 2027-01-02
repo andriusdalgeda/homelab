@@ -1,0 +1,20 @@
+# Only cloudflared is allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: flux-web
+  namespace: flux-system
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: flux-web
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+      to:
+        - operation:
+            ports:
+              - "9080"

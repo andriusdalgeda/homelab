@@ -1,0 +1,21 @@
+# Only source-controller, the Kubernetes API and the site in serviceentry.yaml.
+# This namespace is shared, so each service and site is listed by name instead of "./*".
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: flux-web
+  namespace: flux-system
+spec:
+  workloadSelector:
+    labels:
+      app.kubernetes.io/instance: flux-web
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        # Kubernetes API
+        - default/kubernetes.default.svc.cluster.local
+        # Artifact downloads
+        - ./source-controller.flux-system.svc.cluster.local
+        # Site in serviceentry.yaml
+        - ./login.microsoftonline.com

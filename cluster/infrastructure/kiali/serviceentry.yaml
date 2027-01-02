@@ -1,0 +1,18 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: kiali
+  namespace: istio-system
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Microsoft login
+    - login.microsoftonline.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

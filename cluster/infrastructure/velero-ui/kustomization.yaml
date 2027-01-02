@@ -4,3 +4,6 @@ resources:
   - repository.yaml
   - helm-release.yaml
   - ingress-tailscale.yaml
+  - sidecar.yaml
+  - serviceentry.yaml
+  - authorizationpolicy.yaml

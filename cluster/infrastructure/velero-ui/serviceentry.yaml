@@ -1,0 +1,21 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: velero-ui
+  namespace: velero-ui
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Microsoft login
+    - login.microsoftonline.com
+    - graph.microsoft.com
+    # Backup logs and contents. Flux fills in the name from Key Vault, see secrets/storage.yaml
+    - ${VELERO_STORAGE_ACCOUNT}.blob.core.windows.net
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

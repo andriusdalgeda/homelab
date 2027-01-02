@@ -3,6 +3,9 @@ kind: Ingress
 metadata:
   name: velero-ui-tailscale
   namespace: velero-ui
+  labels:
+    # Adds an Istio sidecar to the tailscale proxy
+    tailscale.com/proxy-class: istio
 spec:
   ingressClassName: tailscale
   tls:

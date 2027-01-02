@@ -21,6 +21,9 @@ spec:
       name: kiali-helm-values
       valuesKey: values.yaml
   values:
+    deployment:
+      pod_labels:
+        sidecar.istio.io/inject: "true"
     auth:
       strategy: openid
       openid:
@@ -37,3 +40,14 @@ spec:
         url: http://kube-prometheus-stack-prometheus.monitoring.svc.cluster.local:9090
       grafana:
         enabled: false
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Service
+              name: kiali
+            # TCP so mTLS applies regardless of the Host header sent by cloudflared/tailscale
+            patch: |
+              - op: replace
+                path: /spec/ports/0/appProtocol
+                value: tcp

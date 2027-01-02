@@ -21,3 +21,22 @@ spec:
       serverOnly: true
       # Microsoft login, see secrets/openid.yaml
       configSecretName: flux-web-config
+  postRenderers:
+    - kustomize:
+        patches:
+          # The chart has no value for pod labels
+          - target:
+              kind: Deployment
+              name: flux-web
+            patch: |
+              - op: add
+                path: /spec/template/metadata/labels/sidecar.istio.io~1inject
+                value: "true"
+          - target:
+              kind: Service
+              name: flux-web
+            # TCP so mTLS applies regardless of the Host header sent by cloudflared/tailscale
+            patch: |
+              - op: add
+                path: /spec/ports/1/appProtocol
+                value: tcp

@@ -1,0 +1,21 @@
+# Only cloudflared and the velero-ui tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: velero-ui
+  namespace: velero-ui
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: velero-ui
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-velero-ui-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "3000"

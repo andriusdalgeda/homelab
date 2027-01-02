@@ -12,6 +12,7 @@ spec:
   dependsOn:
     - name: infrastructure
     - name: flux-web-secrets
+    - name: istio
   sourceRef:
     kind: GitRepository
     name: flux-system

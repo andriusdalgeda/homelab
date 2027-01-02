@@ -16,3 +16,6 @@ spec:
         - prowlarr/*
         - remediarr/*
         - uptime-kuma/*
+        - velero-ui/*
+        # Only the app itself, as other components share this namespace
+        - istio-system/kiali.istio-system.svc.cluster.local

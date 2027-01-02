@@ -16,6 +16,8 @@ spec:
   install:
     createNamespace: true
   values:
+    podLabels:
+      sidecar.istio.io/inject: "true"
     configuration:
       general:
         veleroNamespace: velero
@@ -48,3 +50,14 @@ spec:
     envFrom:
       - secretRef:
           name: velero-ui-oauth
+  postRenderers:
+    - kustomize:
+        patches:
+          - target:
+              kind: Service
+              name: velero-ui
+            # TCP so mTLS applies regardless of the Host header sent by cloudflared/tailscale
+            patch: |
+              - op: add
+                path: /spec/ports/0/appProtocol
+                value: tcp

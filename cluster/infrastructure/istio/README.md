@@ -13,6 +13,8 @@ and has no policies.
 | Callers an app accepts | `apps/<app>/authorizationpolicy.yaml` | `apps` |
 | Other apps it can reach | `apps/<app>/sidecar.yaml` | `apps` |
 | Websites it can reach | `apps/<app>/serviceentry.yaml` | `apps` |
+| The same three for Kiali, Velero UI and the Flux UI | `infrastructure/<app>/` | `kiali`, `velero-ui`, `flux-web` |
+| The same three for Grafana | `infrastructure/monitoring/istio/` | `monitoring-istio` |
 | Sonarr, Radarr and Plex | `infrastructure/istio/media-servers/` | `istio-media-servers` |
 
 By default, a pod with a sidecar:
@@ -31,7 +33,7 @@ Apps are limited in one of three ways, set by `outboundTrafficPolicy` in `sideca
 
 | Limit | Apps |
 | --- | --- |
-| Named websites only (`REGISTRY_ONLY` and a `serviceentry.yaml`) | `abs`, `glance`, `healthlog`, `prowlarr`, `seerr` |
+| Named websites only (`REGISTRY_ONLY` and a `serviceentry.yaml`) | `abs`, `glance`, `healthlog`, `prowlarr`, `seerr`, Grafana, Kiali, Velero UI, Flux UI |
 | The media servers, and no websites | `remediarr` |
 | Any address, but web ports only | `flaresolverr` |
 | Anything (`ALLOW_ANY`) | `cloudflared`, Tailscale proxies |
@@ -40,7 +42,7 @@ Apps are limited in one of three ways, set by `outboundTrafficPolicy` in `sideca
   another app use one, add it to `exportTo` in `media-servers/serviceentry.yaml`, and add
   `media-servers/*` to the app's `sidecar.yaml`.
 - `ALLOW_ANY` includes the home network **and pods without a sidecar**, such as Longhorn
-  and Grafana. Apps in the mesh are still protected, as they refuse callers they don't name.
+  and Prometheus. Apps in the mesh are still protected, as they refuse callers they don't name.
 - Only TCP is covered. UDP, including DNS, is never blocked.
 - The rules run inside the app's own pod, so a compromised app may be able to bypass them.
   Inbound rules run in the pod being called, so they still hold.
@@ -61,11 +63,20 @@ that only cloudflared and the app's Tailscale proxy can reach it.
 | `abs`, `flaresolverr`, `glance`, `prowlarr`, `remediarr`, `uptime-kuma` | Pod label | `apps/<app>/deployment.yaml` |
 | `healthlog` and its PostgreSQL | Pod label | `apps/healthlog/` |
 | `seerr` | `podLabels` chart value | `apps/seerr/helm-release.yaml` |
+| Grafana | `podLabels` chart value | `infrastructure/monitoring/helm-release.yaml` |
+| Kiali | `pod_labels` chart value | `infrastructure/kiali/helm-release.yaml` |
+| Velero UI | `podLabels` chart value | `infrastructure/velero-ui/helm-release.yaml` |
+| Flux UI | Patch, as its chart has no pod label value | `infrastructure/flux-web/helm-release.yaml` |
 | Tailscale proxies | `istio` ProxyClass, per Ingress | `infrastructure/tailscale/proxy-class-istio.yaml` |
 
 Apps that are turned off in `apps/kustomization.yaml` have no sidecar yet, so these rules
-don't apply to them. Platform components under `infrastructure/` are left out on purpose:
-the cluster needs them to start and recover, so they must not depend on `istiod`.
+don't apply to them. Under `infrastructure/`, only the four web interfaces above have a sidecar.
+The rest are left out on purpose: the cluster needs them to start and recover, so they must not
+depend on `istiod`.
+
+**Rebuilding the cluster:** Grafana is installed before Istio, so it first starts without a
+sidecar. Once Istio is running, restart it:
+`kubectl rollout restart deployment/kube-prometheus-stack-grafana -n monitoring`.
 
 Uptime Kuma's outbound traffic bypasses its sidecar. Otherwise the sidecar would accept
 every TCP connection itself, and port monitors would show services as up when they are
@@ -217,6 +228,10 @@ metrics port:
         ports:
           - "<metrics-port>"
 ```
+
+If the metrics are on the same port as the web interface, as with Grafana, exempting the port would
+expose the whole app. Set the `prometheus.io/scrape`, `port` and `path` pod annotations instead. The
+sidecar then adds the app's metrics to its own, which Prometheus already reads.
 
 ## Verify
 

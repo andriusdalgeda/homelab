@@ -5,6 +5,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 5m
+  retryInterval: 30s
   path: ./cluster/infrastructure/velero-ui
   prune: true
   wait: true
@@ -12,6 +13,11 @@ spec:
   dependsOn:
     - name: velero-ui-secrets
     - name: velero
+    - name: istio
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: velero-ui-storage
   sourceRef:
     kind: GitRepository
     name: flux-system
