@@ -1,4 +1,4 @@
-# Only cloudflared and the remediarr tailscale proxy are allowed, anything else is denied
+# Only cloudflared, the remediarr tailscale proxy and seerr are allowed, anything else is denied
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:
@@ -15,6 +15,7 @@ spec:
             principals:
               - cluster.local/ns/cloudflared/sa/default
               - cluster.local/ns/tailscale/sa/ts-remediarr-tailscale-*
+              - cluster.local/ns/seerr/sa/seerr
       to:
         - operation:
             ports:

@@ -2,8 +2,8 @@
 
 Flux deploys [Remediarr](https://github.com/sbcrumb/remediarr/tree/v0.3.0)
 in the `remediarr` namespace. It connects to Seerr at
-`http://seerr.seerr.svc.cluster.local:3500` and receives webhooks through
-`https://remediarr.andriusdalgeda.com/webhook/jellyseerr`.
+`http://seerr.seerr.svc.cluster.local:3500` and receives webhooks at
+`http://remediarr.remediarr.svc.cluster.local:8189/webhook/jellyseerr`.
 
 Remediarr is a webhook API, not a dashboard. With `ISSUE_TYPE_AS_BUCKET=true`,
 the selected Seerr issue type determines the action without comment keywords:
@@ -47,18 +47,16 @@ upstream disables header authentication when the configured value is empty.
 2. Push/merge the manifests to the `main` branch watched by Flux and allow the
    namespace, ExternalSecret, deployment, and tunnel rollout to reconcile.
 3. In Seerr -> Settings -> Notifications -> Webhook, enable the agent and set:
-   - Webhook URL: `https://remediarr.andriusdalgeda.com/webhook/jellyseerr`
+   - Webhook URL: `http://remediarr.remediarr.svc.cluster.local:8189/webhook/jellyseerr`
    - Authorization Header: the exact value of `REMEDIARR-WEBHOOK-TOKEN`.
      Do not add a `Bearer ` prefix unless it is also part of the stored value.
    - Notification Types: **Issue Reported** only.
    - JSON Payload: paste the contents of [seerr-webhook.json](seerr-webhook.json).
-4. Save and use Seerr's Test button to check delivery. If Cloudflare Access is
-   applied to this hostname, its policy must permit this machine-to-machine
-   webhook request without an interactive login.
+4. Save and use Seerr's Test button to check delivery.
 
-Seerr's outbound rules (`apps/seerr/networkpolicy.yaml`) don't include Remediarr,
-so its webhook must use the public hostname. Remediarr is allowed to reach Seerr's
-internal Service. The `/webhook/jellyseerr` path is also correct for Seerr.
+Seerr and Remediarr call each other inside the cluster. Both directions are allowed in
+`networkpolicy.yaml` and `authorizationpolicy.yaml` in `apps/seerr/` and `apps/remediarr/`.
+The public hostname also works for the webhook, but goes through Cloudflare. The `/webhook/jellyseerr` path is also correct for Seerr.
 
 ## Verification
 

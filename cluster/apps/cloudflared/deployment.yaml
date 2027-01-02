@@ -11,7 +11,7 @@ spec:
   template:
     metadata:
       annotations:
-        config.cloudflared.io/revision: remediarr
+        config.cloudflared.io/revision: healthlog
       labels:
         app: cloudflared
         sidecar.istio.io/inject: "true"

@@ -27,3 +27,12 @@ spec:
   egress:
     - toEntities:
         - world
+    # Issue webhook
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: remediarr
+            app: remediarr
+      toPorts:
+        - ports:
+            - port: "8189"
+              protocol: TCP
