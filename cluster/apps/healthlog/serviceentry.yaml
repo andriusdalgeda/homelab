@@ -22,6 +22,8 @@ spec:
     - air-quality-api.open-meteo.com
     # Its own certificate check
     - health.andriusdalgeda.com
+    # connectors
+    - connectapi.garmin.com
   location: MESH_EXTERNAL
   resolution: DNS
   ports:
