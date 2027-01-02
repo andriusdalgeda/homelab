@@ -23,7 +23,7 @@ spec:
     # Its own certificate check
     - health.andriusdalgeda.com
     # connectors
-    - connectapi.garmin.com
+    - personal.connectapi.garmin.com
   location: MESH_EXTERNAL
   resolution: DNS
   ports:
