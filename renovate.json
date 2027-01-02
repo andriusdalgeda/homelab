@@ -18,6 +18,11 @@
       "enabled": false
     },
     {
+      "matchFileNames": ["cluster/apps/healthlog/postgres-deployment.yaml"],
+      "matchPackageNames": ["postgres"],
+      "enabled": false
+    },
+    {
       "matchPackageNames": ["*"],
       "groupName": "all dependency updates",
       "groupSlug": "all-dependency-updates"
