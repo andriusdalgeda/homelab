@@ -1,0 +1,35 @@
+# world is everything outside the cluster: the internet and the home network
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: remediarr
+  namespace: remediarr
+spec:
+  # Only adds access: the blocking is in infrastructure/istio/policies
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app: remediarr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: cloudflared
+            app: cloudflared
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: tailscale
+      toPorts:
+        - ports:
+            - port: "8189"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - world
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: seerr
+      toPorts:
+        - ports:
+            - port: "5055"
+              protocol: TCP

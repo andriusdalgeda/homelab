@@ -1,4 +1,4 @@
-# The proxy only manages traffic to bentopdf, everything else passes straight through
+# The proxy only manages traffic to the apps listed here, everything else passes straight through
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -8,3 +8,10 @@ spec:
   egress:
     - hosts:
         - bentopdf/*
+        - abs/*
+        - glance/*
+        - healthlog/*
+        - prowlarr/*
+        - remediarr/*
+        - seerr/*
+        - uptime-kuma/*

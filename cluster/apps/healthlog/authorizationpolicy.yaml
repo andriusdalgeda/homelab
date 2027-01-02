@@ -1,0 +1,42 @@
+# Only cloudflared and the healthlog tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: healthlog
+  namespace: healthlog
+spec:
+  selector:
+    matchLabels:
+      app: healthlog
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-healthlog-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "3000"
+---
+# Only healthlog is allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: healthlog-postgres
+  namespace: healthlog
+spec:
+  selector:
+    matchLabels:
+      app: healthlog-postgres
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/healthlog/sa/default
+      to:
+        - operation:
+            ports:
+              - "5432"

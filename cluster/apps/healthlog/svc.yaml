@@ -8,6 +8,7 @@ spec:
     app: healthlog
   ports:
     - name: http
+      appProtocol: tcp
       port: 3000
       targetPort: http
   type: ClusterIP
@@ -22,6 +23,7 @@ spec:
     app: healthlog-postgres
   ports:
     - name: postgres
+      appProtocol: tcp
       port: 5432
       targetPort: postgres
   type: ClusterIP

@@ -4,3 +4,6 @@ resources:
   - deployment.yaml
   - pvc.yaml
   - svc.yaml
+  - ingress-tailscale.yaml
+  - networkpolicy.yaml
+  - authorizationpolicy.yaml

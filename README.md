@@ -20,10 +20,7 @@ flowchart TB
             direction LR
             grafana[Grafana 🔑]
             fluxui[Flux UI 🔑]
-            uptime[Uptime Kuma]
             seerr[Seerr]
-            prowlarr[Prowlarr]
-            remediarr[Remediarr]
         end
 
         subgraph both[Cloudflare and Tailscale]
@@ -34,6 +31,9 @@ flowchart TB
             glance[Glance]
             bentopdf[BentoPDF]
             healthlog[HealthLog]
+            uptime[Uptime Kuma]
+            prowlarr[Prowlarr]
+            remediarr[Remediarr]
             longhornui[Longhorn UI]
         end
 

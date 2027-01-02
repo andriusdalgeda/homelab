@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: abs
+        sidecar.istio.io/inject: "true"
     spec:
       dnsPolicy: ClusterFirst
       dnsConfig:

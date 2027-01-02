@@ -10,8 +10,12 @@ spec:
       app: uptime-kuma
   template:
     metadata:
+      annotations:
+        # Monitors bypass the sidecar, which would make TCP port checks always pass
+        traffic.sidecar.istio.io/includeOutboundIPRanges: ""
       labels:
         app: uptime-kuma
+        sidecar.istio.io/inject: "true"
     spec:
       containers:
         - name: uptime-kuma

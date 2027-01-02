@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: prowlarr
+        sidecar.istio.io/inject: "true"
     spec:
       dnsConfig:
         options:

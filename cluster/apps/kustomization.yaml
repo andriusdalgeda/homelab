@@ -4,6 +4,7 @@ kind: Kustomization
 resources:
   - ./uptime-kuma
   - ./cloudflared
+  - ./tailscale-proxies
   # ./obsidian
   - ./prowlarr
   - ./bentopdf

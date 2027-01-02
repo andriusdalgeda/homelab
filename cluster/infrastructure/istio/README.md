@@ -1,11 +1,37 @@
 # Istio
 
 Flux deploys the Istio control plane (`istiod`) in `istio-system`, with Kiali as
-the GUI. Workloads are only affected once they opt in: there are no gateways, no
-mesh-wide policies, and no Istio CNI plugin. Cilium remains the cluster network.
+the GUI. Workloads are only affected once they have a sidecar: there are no gateways and
+no Istio CNI plugin. Cilium remains the cluster network and enforces the outbound rules.
 
-`bentopdf` is the reference implementation. This guide covers adding another app
-in the same way, so that only cloudflared and the app's Tailscale proxy can reach it.
+## Where the rules live
+
+| Rule | Location | Applied by Flux |
+| --- | --- | --- |
+| Blocking: what is denied by default | `infrastructure/istio/policies/` | `istio-policies` |
+| Callers an app accepts | `apps/<app>/authorizationpolicy.yaml` and the `ingress` part of `networkpolicy.yaml` | `apps` |
+| Outbound access an app needs | The `egress` part of `apps/<app>/networkpolicy.yaml` | `apps` |
+
+By default, a pod with a sidecar:
+
+- **Outbound:** can only reach DNS and `istiod` (`policies/default-deny-egress.yaml`).
+- **Inbound:** accepts nothing except Prometheus reading the sidecar's metrics
+  (`policies/default-deny-ingress.yaml`). Callers must use mTLS, be named in the app's
+  AuthorizationPolicy, and be allowed by its network policy.
+
+Cilium and Istio add each app's rules to these defaults, so an app lists only what it needs.
+`istio-policies` waits for `apps`, so the apps' rules arrive before the defaults.
+
+Keep `enableDefaultDeny` set to `false` in the apps' network policies. Otherwise they block
+by themselves, including DNS, whenever the defaults are missing. It needs Cilium 1.16 or
+later.
+
+There are two exceptions. The Tailscale proxies accept any inbound traffic, because it comes
+from Tailscale, which controls access itself. `cloudflared` accepts plaintext on its metrics
+port, for Prometheus.
+
+`abs` is a good example to copy. This guide covers adding another app in the same way, so
+that only cloudflared and the app's Tailscale proxy can reach it.
 
 ## What is in the mesh
 
@@ -13,25 +39,124 @@ in the same way, so that only cloudflared and the app's Tailscale proxy can reac
 | --- | --- | --- |
 | `bentopdf` | Pod label | `apps/bentopdf/deployment.yaml` |
 | `cloudflared` | Pod label | `apps/cloudflared/deployment.yaml` |
+| `abs`, `flaresolverr`, `glance`, `prowlarr`, `remediarr`, `uptime-kuma` | Pod label | `apps/<app>/deployment.yaml` |
+| `healthlog` and its PostgreSQL | Pod label | `apps/healthlog/` |
+| `seerr` | `podLabels` chart value | `apps/seerr/helm-release.yaml` |
 | Tailscale proxies | `istio` ProxyClass, per Ingress | `infrastructure/tailscale/proxy-class-istio.yaml` |
+
+Apps that are turned off in `apps/kustomization.yaml` have no sidecar yet, so these rules
+don't apply to them. Platform components under `infrastructure/` are left out on purpose:
+the cluster needs them to start and recover, so they must not depend on `istiod`.
+
+Uptime Kuma's outbound traffic bypasses its sidecar. Otherwise the sidecar would accept
+every TCP connection itself, and port monitors would show services as up when they are
+down. Apps in the mesh therefore refuse its direct connections: monitor them through their
+public address, not their internal Service address. It is allowed to reach everything else.
+
+`bentopdf` also has `policies/bentopdf/sidecar.yaml`, which makes its sidecar block all
+outbound traffic as well. That only suits an app with no outbound connections at all.
 
 Paths in this guide are relative to `cluster/`.
 
 ## Before adding an app
 
-- **List everything that calls it.** Once strict mTLS is on, callers without a
-  sidecar are refused. This includes other apps, Uptime Kuma monitors, Glance
-  widgets, and Prometheus. For example, Remediarr calls Seerr directly.
+- **List everything that calls it, and everything it calls.** Anything you miss is
+  blocked, and callers without a sidecar are always refused. This includes other apps,
+  Uptime Kuma monitors, Glance widgets, and Prometheus. For example, Remediarr calls Seerr directly.
 - **Find the container port.** Policies match the port the container listens on,
   not the Service port. Glance's Service uses 8080 but the container port is 8081.
+- **Check DNS.** The pod must use cluster DNS. With `dnsPolicy: None` and public
+  nameservers, the sidecar can't find `istiod` and the pod never becomes ready.
 - **Check memory.** Each sidecar requests 100m CPU and 128Mi memory.
 
-## Stage 1: add the sidecars
+## Adding an app
 
-This stage blocks nothing. Replace `<app>` with the app's name and `<namespace>`
-with its namespace.
+Put all of this in one commit, as the sidecar label turns on the blocking. Replace `<app>`
+with the app's name and `<namespace>` with its namespace. Add each new file to the folder's
+`kustomization.yaml`.
 
-1. Label the **pod template** in the Deployment, not the Deployment itself. For
+1. Create `apps/<app>/networkpolicy.yaml`. Use container ports, not Service ports. Leave out
+   `egress` if the app needs no outbound access:
+
+   ```yaml
+   apiVersion: cilium.io/v2
+   kind: CiliumNetworkPolicy
+   metadata:
+     name: <app>
+     namespace: <namespace>
+   spec:
+     # Only adds access: the blocking is in infrastructure/istio/policies
+     enableDefaultDeny:
+       ingress: false
+       egress: false
+     endpointSelector:
+       matchLabels:
+         app: <app>
+     ingress:
+       - fromEndpoints:
+           - matchLabels:
+               k8s:io.kubernetes.pod.namespace: cloudflared
+               app: cloudflared
+           - matchLabels:
+               k8s:io.kubernetes.pod.namespace: tailscale
+         toPorts:
+           - ports:
+               - port: "<container-port>"
+                 protocol: TCP
+     egress:
+       # Everything outside the cluster: the internet and the home network
+       - toEntities:
+           - world
+       # Another app
+       - toEndpoints:
+           - matchLabels:
+               k8s:io.kubernetes.pod.namespace: <other-namespace>
+         toPorts:
+           - ports:
+               - port: "<other-container-port>"
+                 protocol: TCP
+   ```
+
+2. Create `apps/<app>/authorizationpolicy.yaml`, with the same callers and port:
+
+   ```yaml
+   apiVersion: security.istio.io/v1
+   kind: AuthorizationPolicy
+   metadata:
+     name: <app>
+     namespace: <namespace>
+   spec:
+     selector:
+       matchLabels:
+         app: <app>
+     action: ALLOW
+     rules:
+       - from:
+           - source:
+               principals:
+                 - cluster.local/ns/cloudflared/sa/default
+                 - cluster.local/ns/tailscale/sa/ts-<ingress-name>-*
+         to:
+           - operation:
+               ports:
+                 - "<container-port>"
+   ```
+
+   - `<ingress-name>` is the Ingress's `metadata.name`, such as `bentopdf-tailscale`.
+     Very long names are shortened, so confirm with `kubectl get sa -n tailscale`.
+   - Allow another app with `cluster.local/ns/<its-namespace>/sa/<its-service-account>`.
+     Apps without their own service account use `default`.
+   - The selector must match the pod labels. Helm charts often use
+     `app.kubernetes.io/name` instead of `app`.
+
+3. Let the callers reach the app:
+   - In **both** `apps/cloudflared/` and `apps/tailscale-proxies/`, add its namespace and
+     container port to `networkpolicy.yaml`, and its namespace to the `egress` hosts in
+     `sidecar.yaml`. Without the `sidecar.yaml` entry they send plaintext and are refused.
+   - Any other app that calls it needs a sidecar, and an `egress` rule in its own
+     `networkpolicy.yaml`.
+
+4. Label the **pod template** in the Deployment, not the Deployment itself. For
    Helm charts, use the chart's pod label value, often `podLabels`.
 
    ```yaml
@@ -43,7 +168,7 @@ with its namespace.
            sidecar.istio.io/inject: "true"
    ```
 
-2. Set the Service port to TCP. cloudflared and Tailscale send the public hostname,
+5. Set the Service port to TCP. cloudflared and Tailscale send the public hostname,
    which Istio's HTTP routing does not recognise, so it would skip mTLS.
 
    ```yaml
@@ -52,7 +177,7 @@ with its namespace.
        appProtocol: tcp
    ```
 
-3. Add the ProxyClass label to the app's Tailscale Ingress. This restarts its proxy.
+6. Add the ProxyClass label to the app's Tailscale Ingress. This restarts its proxy.
 
    ```yaml
    metadata:
@@ -60,23 +185,8 @@ with its namespace.
        tailscale.com/proxy-class: istio
    ```
 
-4. Let the callers' sidecars see the app. Add its namespace to **both** lists:
-   - `cloudflared` in `apps/cloudflared/sidecar.yaml`
-   - `tailscale-proxies` in `apps/bentopdf/sidecar.yaml` (shared by all proxies)
-
-   ```yaml
-   egress:
-     - hosts:
-         - bentopdf/*
-         - <namespace>/*
-   ```
-
-   Without this, they send plaintext and stage 2 takes the app offline.
-
-5. If another app calls this one, label that app's pod template too.
-
-Commit, wait for Flux, open the app through both addresses, then check that every
-caller uses mTLS:
+Commit, wait for Flux, and open the app through both addresses. To see who is connecting and
+whether they use mTLS:
 
 ```bash
 kubectl exec -n <namespace> deploy/<app> -c istio-proxy -- \
@@ -84,92 +194,23 @@ kubectl exec -n <namespace> deploy/<app> -c istio-proxy -- \
   grep -oE '(source_workload|connection_security_policy)="[^"]*"'
 ```
 
-Do not continue until every expected caller appears with `mutual_tls`. A caller
-showing `none` or `unknown` would be blocked by stage 2.
-
-These counters keep old entries until the pod restarts. If a caller shows both
-`mutual_tls` and `none`, run `kubectl rollout restart deploy/<app> -n <namespace>`,
-open the app again, and recheck.
-
-## Stage 2: restrict access
-
-Add these files to the app's folder and list them in its `kustomization.yaml`.
-
-`peerauthentication.yaml` refuses callers without a sidecar:
-
-```yaml
-apiVersion: security.istio.io/v1
-kind: PeerAuthentication
-metadata:
-  name: <app>
-  namespace: <namespace>
-spec:
-  selector:
-    matchLabels:
-      app: <app>
-  mtls:
-    mode: STRICT
-```
-
-`authorizationpolicy.yaml` lists who may connect. Anything else is denied:
-
-```yaml
-apiVersion: security.istio.io/v1
-kind: AuthorizationPolicy
-metadata:
-  name: <app>
-  namespace: <namespace>
-spec:
-  selector:
-    matchLabels:
-      app: <app>
-  action: ALLOW
-  rules:
-    - from:
-        - source:
-            principals:
-              - cluster.local/ns/cloudflared/sa/default
-              - cluster.local/ns/tailscale/sa/ts-<ingress-name>-*
-      to:
-        - operation:
-            ports:
-              - "<container-port>"
-```
-
-- `<ingress-name>` is the Ingress's `metadata.name`, such as `bentopdf-tailscale`.
-  Very long names are shortened, so confirm with `kubectl get sa -n tailscale`.
-- Allow another app with `cluster.local/ns/<its-namespace>/sa/<its-service-account>`.
-  Apps without their own service account use `default`.
-- The selector must match the pod labels. Helm charts often use
-  `app.kubernetes.io/name` instead of `app`.
-
-## Stage 3: restrict outbound traffic (optional)
-
-Only do this for apps whose outbound connections you know. BentoPDF makes none, so
-its `sidecar.yaml` blocks everything. Copying that file to an app that uses a
-database, another app, or the internet will break it.
-
-A sidecar can be bypassed by a compromised pod, so back it up with a NetworkPolicy,
-which Cilium enforces. Start from `apps/bentopdf/networkpolicy.yaml`. If you limit
-egress, always keep `istiod` (TCP 15012) and DNS (53), or the sidecar cannot start.
-If you limit ingress, keep port 15020 open to `monitoring` for Kiali's metrics.
-
 ## Apps with their own Prometheus metrics
 
-Prometheus has no sidecar, so strict mTLS blocks it from scraping the app's own
-metrics port. Exempt that port in the PeerAuthentication:
+Prometheus has no sidecar, so strict mTLS blocks it from scraping the app's own metrics
+port. `apps/cloudflared/` is a working example. Add a `peerauthentication.yaml` that selects
+the app and exempts that port:
 
 ```yaml
 spec:
   mtls:
     mode: STRICT
   portLevelMtls:
-    <metrics-port>:
+    "<metrics-port>":
       mode: PERMISSIVE
 ```
 
-Then add a rule without a `from` to the AuthorizationPolicy. This lets any pod read
-the metrics port, unless a NetworkPolicy limits it:
+Then add a rule without a `from` to the AuthorizationPolicy, and allow the `monitoring`
+namespace to reach the port in `networkpolicy.yaml`, which keeps other pods out:
 
 ```yaml
 - to:
@@ -185,7 +226,7 @@ the metrics port, unless a NetworkPolicy limits it:
 kubectl get pods -A -l sidecar.istio.io/inject=true \
   -o custom-columns='NS:.metadata.namespace,POD:.metadata.name,INIT:.spec.initContainers[*].name,CONTAINERS:.spec.containers[*].name'
 
-# Should fail after stage 2
+# Should fail
 kubectl run np-test -n default --rm -it --restart=Never --image=busybox -- \
   wget -qO- -T 5 http://<app>.<namespace>.svc.cluster.local:<service-port>
 ```
@@ -207,12 +248,21 @@ For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 
 | Symptom | Likely cause |
 | --- | --- |
-| App unreachable after stage 2 | A caller is not using mTLS or is not in the AuthorizationPolicy. Recheck stage 1, step 4. |
-| Works through Cloudflare but not Tailscale, or the reverse | One of the two `egress` lists or principals is missing. |
+| App can't reach something, or its logs show timeouts | The connection is missing from its `networkpolicy.yaml`. List blocked connections with the command below. |
+| App unreachable through both addresses | The Service port was used instead of the container port, or the AuthorizationPolicy's selector or port is wrong. |
+| Works through Cloudflare but not Tailscale, or the reverse | That caller is missing from one of: the app's two policies, or its own `networkpolicy.yaml` or `sidecar.yaml`. |
+| An Uptime Kuma monitor fails but the app works | It uses the internal address. Change it to the public one. |
 | Pod is not created | `istiod` is down. It must be running for any pod with a sidecar to start, including cloudflared. |
 | No `istio-proxy` container | The label is on the Deployment, not the pod template, or the pod has not restarted. |
 | Kiali shows "proxy unsynced" | Expected for TCP-only apps, which never receive HTTP routes. Check with the command below. |
 | Kiali graph is empty | No recent traffic, or Prometheus is not loading new config. Check the Prometheus operator's logs. |
+
+Show connections as they are blocked. Run it on the node that hosts the app, by using the
+name of that node's `cilium` pod instead of `ds/cilium`:
+
+```bash
+kubectl exec -n kube-system ds/cilium -c cilium-agent -- cilium-dbg monitor --type drop
+```
 
 A proxy is only out of sync if a `_sent` value stays different from its `_acked` value:
 
@@ -222,10 +272,22 @@ kubectl exec -n istio-system deploy/istiod -- pilot-discovery request GET /debug
 
 ## Rolling back an app
 
-To restore access quickly, remove the app's PeerAuthentication and
-AuthorizationPolicy from its `kustomization.yaml`; Flux deletes them and all callers
-are allowed again. If it has a NetworkPolicy, that still applies. To leave the mesh
-completely, also undo stage 1.
+**One app:** to take it out of the mesh, set its sidecar label to `"false"` and remove its
+`networkpolicy.yaml` and `authorizationpolicy.yaml` from its `kustomization.yaml`. Apps that
+only accept mTLS will then refuse its calls.
+
+**Everything:** if cloudflared or Tailscale is cut off, delete the defaults from a machine on
+the home network, and suspend Flux so they aren't put back:
+
+```bash
+kubectl patch kustomization istio-policies -n flux-system --type merge -p '{"spec":{"suspend":true}}'
+kubectl delete ciliumclusterwidenetworkpolicy default-deny-egress default-deny-ingress
+kubectl delete authorizationpolicy default-deny-ingress -n istio-system
+kubectl delete peerauthentication default -n istio-system
+```
+
+The apps' AuthorizationPolicies still apply after this. If one of those is the problem, also
+suspend `apps` and delete that app's AuthorizationPolicy.
 
 ## Maintenance
 

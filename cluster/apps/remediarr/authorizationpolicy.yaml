@@ -1,0 +1,21 @@
+# Only cloudflared and the remediarr tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: remediarr
+  namespace: remediarr
+spec:
+  selector:
+    matchLabels:
+      app: remediarr
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-remediarr-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "8189"

@@ -1,0 +1,21 @@
+# Only cloudflared and the glance tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: glance
+  namespace: glance
+spec:
+  selector:
+    matchLabels:
+      app: glance
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-glance-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "8081"

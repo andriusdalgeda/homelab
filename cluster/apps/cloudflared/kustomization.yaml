@@ -7,3 +7,6 @@ resources:
   - svc.yaml
   - servicemonitor.yaml
   - sidecar.yaml
+  - networkpolicy.yaml
+  - peerauthentication.yaml
+  - authorizationpolicy.yaml

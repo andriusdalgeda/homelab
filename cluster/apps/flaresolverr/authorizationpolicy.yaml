@@ -1,0 +1,20 @@
+# Only prowlarr is allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: flaresolverr
+  namespace: prowlarr
+spec:
+  selector:
+    matchLabels:
+      app: flaresolverr
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/prowlarr/sa/default
+      to:
+        - operation:
+            ports:
+              - "8191"

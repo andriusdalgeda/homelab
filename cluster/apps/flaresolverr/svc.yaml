@@ -10,6 +10,7 @@ spec:
     app: flaresolverr
   ports:
     - name: http
+      appProtocol: tcp
       port: 8191
       targetPort: http
   type: ClusterIP

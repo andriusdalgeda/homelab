@@ -1,0 +1,16 @@
+# Injected tailscale proxies only manage traffic to the apps listed here, everything else passes straight through
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: tailscale-proxies
+  namespace: tailscale
+spec:
+  egress:
+    - hosts:
+        - bentopdf/*
+        - abs/*
+        - glance/*
+        - healthlog/*
+        - prowlarr/*
+        - remediarr/*
+        - uptime-kuma/*

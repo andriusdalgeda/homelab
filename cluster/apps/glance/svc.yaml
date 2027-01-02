@@ -8,6 +8,7 @@ spec:
     app: glance
   ports:
     - name: http
+      appProtocol: tcp
       port: 8080
       targetPort: gateway
   type: ClusterIP

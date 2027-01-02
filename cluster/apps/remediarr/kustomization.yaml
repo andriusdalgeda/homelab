@@ -4,3 +4,6 @@ resources:
   - ./secrets
   - deployment.yaml
   - svc.yaml
+  - ingress-tailscale.yaml
+  - networkpolicy.yaml
+  - authorizationpolicy.yaml

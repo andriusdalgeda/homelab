@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: flaresolverr
+        sidecar.istio.io/inject: "true"
     spec:
       containers:
         - name: flaresolverr

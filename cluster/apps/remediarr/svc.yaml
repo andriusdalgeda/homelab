@@ -9,5 +9,6 @@ spec:
     app: remediarr
   ports:
     - name: http
+      appProtocol: tcp
       port: 8189
       targetPort: http

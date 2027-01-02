@@ -1,0 +1,21 @@
+# Only cloudflared and the prowlarr tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  selector:
+    matchLabels:
+      app: prowlarr
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-prowlarr-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "9696"

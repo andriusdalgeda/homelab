@@ -10,6 +10,7 @@ spec:
     app: prowlarr
   ports:
     - name: http
+      appProtocol: tcp
       port: 9696
       targetPort: 9696
   type: ClusterIP

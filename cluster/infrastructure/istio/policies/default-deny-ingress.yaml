@@ -1,0 +1,45 @@
+# Nothing can connect to a pod with a sidecar unless that app's folder allows the caller, in
+# both authorizationpolicy.yaml (Istio) and networkpolicy.yaml (Cilium).
+
+# Callers must have a sidecar: plaintext connections are rejected
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: istio-system
+spec:
+  mtls:
+    mode: STRICT
+---
+# An empty policy in Istio's own namespace denies everything, in every namespace
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: istio-system
+spec: {}
+---
+# The same at network level, which a pod can't bypass. Tailscale proxies are left out, as
+# their inbound traffic comes from Tailscale and is controlled there.
+apiVersion: cilium.io/v2
+kind: CiliumClusterwideNetworkPolicy
+metadata:
+  name: default-deny-ingress
+spec:
+  endpointSelector:
+    matchLabels:
+      sidecar.istio.io/inject: "true"
+    matchExpressions:
+      - key: k8s:io.kubernetes.pod.namespace
+        operator: NotIn
+        values:
+          - tailscale
+  ingress:
+    # Prometheus scraping the istio-proxy sidecar
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: monitoring
+      toPorts:
+        - ports:
+            - port: "15020"
+              protocol: TCP

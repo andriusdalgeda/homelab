@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: abs-tailscale
   namespace: abs
+  labels:
+    tailscale.com/proxy-class: istio
 spec:
   ingressClassName: tailscale
   tls:

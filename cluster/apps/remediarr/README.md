@@ -56,8 +56,8 @@ upstream disables header authentication when the configured value is empty.
    applied to this hostname, its policy must permit this machine-to-machine
    webhook request without an interactive login.
 
-Seerr currently uses public DNS resolvers (`dnsPolicy: None`), so its webhook
-must use the public hostname. Remediarr retains cluster DNS to resolve Seerr's
+Seerr's outbound rules (`apps/seerr/networkpolicy.yaml`) don't include Remediarr,
+so its webhook must use the public hostname. Remediarr is allowed to reach Seerr's
 internal Service. The `/webhook/jellyseerr` path is also correct for Seerr.
 
 ## Verification

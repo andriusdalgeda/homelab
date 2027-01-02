@@ -1,0 +1,9 @@
+# Inbound traffic comes from Tailscale, which has no sidecar and controls access itself
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: default
+  namespace: tailscale
+spec:
+  mtls:
+    mode: PERMISSIVE

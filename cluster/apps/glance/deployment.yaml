@@ -12,6 +12,7 @@ spec:
     metadata:
       labels:
         app: glance
+        sidecar.istio.io/inject: "true"
     spec:
       dnsPolicy: ClusterFirst
       dnsConfig:

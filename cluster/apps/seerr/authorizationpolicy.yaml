@@ -1,0 +1,21 @@
+# Only cloudflared and remediarr are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: seerr
+  namespace: seerr
+spec:
+  selector:
+    matchLabels:
+      sidecar.istio.io/inject: "true"
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/remediarr/sa/default
+      to:
+        - operation:
+            ports:
+              - "5055"

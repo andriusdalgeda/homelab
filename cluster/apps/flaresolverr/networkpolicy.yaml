@@ -1,0 +1,26 @@
+# world is everything outside the cluster: the internet and the home network
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: flaresolverr
+  namespace: prowlarr
+spec:
+  # Only adds access: the blocking is in infrastructure/istio/policies
+  enableDefaultDeny:
+    ingress: false
+    egress: false
+  endpointSelector:
+    matchLabels:
+      app: flaresolverr
+  ingress:
+    - fromEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: prowlarr
+            app: prowlarr
+      toPorts:
+        - ports:
+            - port: "8191"
+              protocol: TCP
+  egress:
+    - toEntities:
+        - world

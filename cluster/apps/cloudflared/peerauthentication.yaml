@@ -1,0 +1,15 @@
+# Prometheus has no sidecar, so the metrics port must accept plaintext
+apiVersion: security.istio.io/v1
+kind: PeerAuthentication
+metadata:
+  name: cloudflared
+  namespace: cloudflared
+spec:
+  selector:
+    matchLabels:
+      app: cloudflared
+  mtls:
+    mode: STRICT
+  portLevelMtls:
+    "60123":
+      mode: PERMISSIVE

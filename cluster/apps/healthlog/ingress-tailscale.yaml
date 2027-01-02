@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: healthlog-tailscale
   namespace: healthlog
+  labels:
+    tailscale.com/proxy-class: istio
 spec:
   ingressClassName: tailscale
   tls:

@@ -17,6 +17,13 @@ spec:
     createNamespace: true
   values:
     fullnameOverride: seerr
+    podLabels:
+      sidecar.istio.io/inject: "true"
+    # Cluster DNS is needed for the sidecar to find istiod
+    dnsConfig:
+      options:
+        - name: ndots
+          value: "1"
     service:
       type: ClusterIP
       port: 3500
@@ -28,15 +35,9 @@ spec:
     - kustomize:
         patches:
           - target:
-              kind: StatefulSet
+              kind: Service
               name: seerr
             patch: |
               - op: add
-                path: /spec/template/spec/dnsPolicy
-                value: None
-              - op: add
-                path: /spec/template/spec/dnsConfig
-                value:
-                  nameservers:
-                    - 1.1.1.1
-                    - 8.8.8.8
+                path: /spec/ports/0/appProtocol
+                value: tcp

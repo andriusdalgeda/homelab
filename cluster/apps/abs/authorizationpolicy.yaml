@@ -1,0 +1,21 @@
+# Only cloudflared and the abs tailscale proxy are allowed, anything else is denied
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: abs
+  namespace: abs
+spec:
+  selector:
+    matchLabels:
+      app: abs
+  action: ALLOW
+  rules:
+    - from:
+        - source:
+            principals:
+              - cluster.local/ns/cloudflared/sa/default
+              - cluster.local/ns/tailscale/sa/ts-abs-tailscale-*
+      to:
+        - operation:
+            ports:
+              - "5000"

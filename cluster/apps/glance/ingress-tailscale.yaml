@@ -3,6 +3,8 @@ kind: Ingress
 metadata:
   name: glance-tailscale
   namespace: glance
+  labels:
+    tailscale.com/proxy-class: istio
 spec:
   ingressClassName: tailscale
   tls:

@@ -1,0 +1,16 @@
+# Metrics only. networkpolicy.yaml limits this to Prometheus.
+apiVersion: security.istio.io/v1
+kind: AuthorizationPolicy
+metadata:
+  name: cloudflared
+  namespace: cloudflared
+spec:
+  selector:
+    matchLabels:
+      app: cloudflared
+  action: ALLOW
+  rules:
+    - to:
+        - operation:
+            ports:
+              - "60123"
