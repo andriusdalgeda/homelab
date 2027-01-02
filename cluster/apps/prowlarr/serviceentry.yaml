@@ -1,0 +1,23 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Add new indexers here and in sidecar.yaml.
+# Sonarr and Radarr are in infrastructure/istio/media-servers.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Indexers
+    - www.torrentleech.org
+    # Indexer definitions and update check
+    - indexers.prowlarr.com
+    - prowlarr.servarr.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

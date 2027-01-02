@@ -1,4 +1,5 @@
-# Internet and home network access, and flaresolverr
+# Only flaresolverr, the media servers and the sites in serviceentry.yaml. They are named here
+# because flaresolverr shares this namespace and has wider access.
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -9,7 +10,11 @@ spec:
     labels:
       app: prowlarr
   outboundTrafficPolicy:
-    mode: ALLOW_ANY
+    mode: REGISTRY_ONLY
   egress:
     - hosts:
         - prowlarr/flaresolverr.prowlarr.svc.cluster.local
+        - media-servers/*
+        - ./www.torrentleech.org
+        - ./indexers.prowlarr.com
+        - ./prowlarr.servarr.com

@@ -3,4 +3,5 @@ kind: Kustomization
 
 resources:
   - azdo-image-repository.yaml
+  - media-servers.yaml
   - secret-store.yaml

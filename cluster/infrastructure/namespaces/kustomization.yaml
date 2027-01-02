@@ -24,3 +24,4 @@ resources:
   - glance.yaml
   - linkwarden.yaml
   - healthlog.yaml
+  - media-servers.yaml

@@ -1,0 +1,5 @@
+# Holds only the Istio rules for servers on the home network, no pods
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: media-servers

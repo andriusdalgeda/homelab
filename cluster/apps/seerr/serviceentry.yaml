@@ -1,0 +1,32 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Add the site here when turning on a notification service.
+# Sonarr, Radarr and Plex are in infrastructure/istio/media-servers.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: seerr
+  namespace: seerr
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Plex login and watchlists
+    - plex.tv
+    - discover.provider.plex.tv
+    # Films and series
+    - api.themoviedb.org
+    - image.tmdb.org
+    - api4.thetvdb.com
+    - artworks.thetvdb.com
+    - raw.githubusercontent.com
+    # Ratings
+    - api.radarr.video
+    - 79frdp12pn-dsn.algolia.net
+    # Update check
+    - api.github.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

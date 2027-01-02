@@ -13,6 +13,7 @@ and has no policies.
 | Callers an app accepts | `apps/<app>/authorizationpolicy.yaml` | `apps` |
 | Other apps it can reach | `apps/<app>/sidecar.yaml` | `apps` |
 | Websites it can reach | `apps/<app>/serviceentry.yaml` | `apps` |
+| Sonarr, Radarr and Plex | `infrastructure/istio/media-servers/` | `istio-media-servers` |
 
 By default, a pod with a sidecar:
 
@@ -30,10 +31,14 @@ Apps are limited in one of three ways, set by `outboundTrafficPolicy` in `sideca
 
 | Limit | Apps |
 | --- | --- |
-| Named websites only (`REGISTRY_ONLY` and a `serviceentry.yaml`) | `abs`, `glance`, `healthlog` |
+| Named websites only (`REGISTRY_ONLY` and a `serviceentry.yaml`) | `abs`, `glance`, `healthlog`, `prowlarr`, `seerr` |
+| The media servers, and no websites | `remediarr` |
 | Any address, but web ports only | `flaresolverr` |
-| Anything (`ALLOW_ANY`) | `prowlarr`, `remediarr`, `seerr`, `cloudflared`, Tailscale proxies |
+| Anything (`ALLOW_ANY`) | `cloudflared`, Tailscale proxies |
 
+- The addresses of Sonarr, Radarr and Plex come from Key Vault, so they are not in Git. To let
+  another app use one, add it to `exportTo` in `media-servers/serviceentry.yaml`, and add
+  `media-servers/*` to the app's `sidecar.yaml`.
 - `ALLOW_ANY` includes the home network **and pods without a sidecar**, such as Longhorn
   and Grafana. Apps in the mesh are still protected, as they refuse callers they don't name.
 - Only TCP is covered. UDP, including DNS, is never blocked.
@@ -243,6 +248,7 @@ For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 | Symptom | Likely cause |
 | --- | --- |
 | App can't reach another app | The target is missing from the caller's `sidecar.yaml`, or the caller is missing from the target's AuthorizationPolicy. |
+| App can't reach Sonarr, Radarr or Plex | The address set in the app differs from the one in Key Vault, or the `istio-media-servers` Kustomization is failing. Check with `kubectl get kustomization,externalsecret -n flux-system`. |
 | App can't reach a website | The site, or one it redirects to, is missing from its `serviceentry.yaml`. Count blocked connections with the command below; the app's own log usually names the site. |
 | App unreachable through both addresses | The Service port was used instead of the container port, or the AuthorizationPolicy's selector or port is wrong. |
 | Works through Cloudflare but not Tailscale, or the reverse | That caller is missing from the app's AuthorizationPolicy, or the app is missing from the caller's `sidecar.yaml`. |

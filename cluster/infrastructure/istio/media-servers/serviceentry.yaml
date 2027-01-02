@@ -1,0 +1,62 @@
+# Servers on the home network. Flux fills in the addresses from Key Vault, by way of
+# infrastructure/external-secrets-resources/media-servers.yaml
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: sonarr
+  namespace: media-servers
+spec:
+  # The apps that can use it. They also need media-servers/* in their sidecar.yaml.
+  exportTo:
+    - prowlarr
+    - remediarr
+    - seerr
+  hosts:
+    - ${SONARR_HOST}
+  addresses: ${SONARR_ADDRESSES}
+  location: MESH_EXTERNAL
+  resolution: ${SONARR_RESOLUTION}
+  ports:
+    - number: ${SONARR_PORT}
+      name: web
+      protocol: ${SONARR_PROTOCOL}
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: radarr
+  namespace: media-servers
+spec:
+  # The apps that can use it. They also need media-servers/* in their sidecar.yaml.
+  exportTo:
+    - prowlarr
+    - remediarr
+    - seerr
+  hosts:
+    - ${RADARR_HOST}
+  addresses: ${RADARR_ADDRESSES}
+  location: MESH_EXTERNAL
+  resolution: ${RADARR_RESOLUTION}
+  ports:
+    - number: ${RADARR_PORT}
+      name: web
+      protocol: ${RADARR_PROTOCOL}
+---
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: plex
+  namespace: media-servers
+spec:
+  # The apps that can use it. They also need media-servers/* in their sidecar.yaml.
+  exportTo:
+    - seerr
+  hosts:
+    - ${PLEX_HOST}
+  addresses: ${PLEX_ADDRESSES}
+  location: MESH_EXTERNAL
+  resolution: ${PLEX_RESOLUTION}
+  ports:
+    - number: ${PLEX_PORT}
+      name: web
+      protocol: ${PLEX_PROTOCOL}

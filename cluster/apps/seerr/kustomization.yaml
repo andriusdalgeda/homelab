@@ -4,4 +4,5 @@ resources:
   - repository.yaml
   - helm-release.yaml
   - sidecar.yaml
+  - serviceentry.yaml
   - authorizationpolicy.yaml

@@ -47,9 +47,10 @@ These values are pulled from Azure Key Vault by `ExternalSecret` resources.
 | `PROXMOX-PVE-EXPORTER-CONFIG` | `monitoring/pve-exporter-config` | Proxmox API credentials for the PVE exporter | A single-line YAML configuration containing a read-only Proxmox API token. |
 | `PROXMOX-PROMETHEUS-SCRAPE-CONFIG` | `monitoring/prometheus-additional-scrape-configs` | Prometheus PVE scrape job | A single-line YAML configuration naming every Proxmox API endpoint. |
 | `TUNNEL-TOKEN` | `cloudflared/cloudflared-secret` | Cloudflare Tunnel | Cloudflare Zero Trust dashboard -> Networks -> Tunnels -> tunnel token. |
-| `SONARR-URL` | `remediarr/remediarr-credentials` | Remediarr Sonarr connection | Full Sonarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
+| `PLEX-URL` | `flux-system/media-servers` | Istio rule letting Seerr reach Plex | Plex address, including scheme and port, for example `http://<ip>:32400`. Must match the address set in Seerr. |
+| `SONARR-URL` | `remediarr/remediarr-credentials`, `flux-system/media-servers` | Remediarr Sonarr connection, and the Istio rule letting Prowlarr, Remediarr and Seerr reach it | Full Sonarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
 | `SONARR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Sonarr API | Sonarr -> Settings -> General -> Security -> API Key. |
-| `RADARR-URL` | `remediarr/remediarr-credentials` | Remediarr Radarr connection | Full Radarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
+| `RADARR-URL` | `remediarr/remediarr-credentials`, `flux-system/media-servers` | Remediarr Radarr connection, and the Istio rule letting Prowlarr, Remediarr and Seerr reach it | Full Radarr base URL reachable from the cluster, including scheme, port, and URL base if configured. |
 | `RADARR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Radarr API | Radarr -> Settings -> General -> Security -> API Key. |
 | `SEERR-API-KEY` | `remediarr/remediarr-credentials` | Remediarr Seerr API | Seerr -> Settings -> General -> API Key. Seerr's URL is set to the internal cluster Service in the deployment. |
 | `REMEDIARR-WEBHOOK-TOKEN` | `remediarr/remediarr-credentials` | Remediarr webhook authentication | Generate a unique, nonempty token (for example with `openssl rand -hex 32`). Use the identical value in Seerr's webhook Authorization Header field. See [Remediarr setup](apps/remediarr/README.md). |
@@ -126,6 +127,7 @@ External Secrets creates these Kubernetes Secrets from the Key Vault values:
 | `azdo-agent-credentials` | `azdo-agent` | `AZP-URL`, `AZP-TOKEN`, `AZP-POOL` | `cluster/apps/azdo-agent/secrets/azdo.yaml` |
 | `azdo-agent-monitoring` | `azdo-agent` | `UPTIME-KUMA-AZDO-PUSH-URL` | `cluster/apps/azdo-agent/secrets/monitoring.yaml` |
 | `azdo-image-repository` | `flux-system` | `IMAGE_REPO`, `AZP_POOL` | `cluster/infrastructure/external-secrets-resources/azdo-image-repository.yaml` |
+| `media-servers` | `flux-system` | `<NAME>_HOST`, `<NAME>_ADDRESSES`, `<NAME>_PORT`, `<NAME>_PROTOCOL` and `<NAME>_RESOLUTION` for `SONARR`, `RADARR` and `PLEX` | `cluster/infrastructure/external-secrets-resources/media-servers.yaml` |
 | `cloudflared-secret` | `cloudflared` | `TUNNEL-TOKEN` | `cluster/apps/cloudflared/secrets/tunnel.yaml` |
 | `remediarr-credentials` | `remediarr` | `SONARR_URL`, `SONARR_API_KEY`, `RADARR_URL`, `RADARR_API_KEY`, `SEERR_API_KEY`, `WEBHOOK_HEADER_VALUE` | `cluster/apps/remediarr/secrets/credentials.yaml` |
 | `git-credentials` | `obsidian` | `GIT-TOKEN` | `cluster/apps/obsidian/secrets/git.yaml` |

@@ -1,0 +1,22 @@
+# Separate from apps, so that a missing address in Key Vault can't hold up every app
+apiVersion: kustomize.toolkit.fluxcd.io/v1
+kind: Kustomization
+metadata:
+  name: istio-media-servers
+  namespace: flux-system
+spec:
+  interval: 5m
+  retryInterval: 30s
+  path: ./cluster/infrastructure/istio/media-servers
+  prune: true
+  dependsOn:
+    - name: infrastructure
+    - name: istio
+    - name: external-secrets-resources
+  postBuild:
+    substituteFrom:
+      - kind: Secret
+        name: media-servers
+  sourceRef:
+    kind: GitRepository
+    name: flux-system

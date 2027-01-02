@@ -1,0 +1,49 @@
+# The addresses of the servers on the home network, split up for the rules in
+# infrastructure/istio/media-servers
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: media-servers
+  namespace: flux-system
+spec:
+  refreshInterval: 1h
+
+  secretStoreRef:
+    name: azure
+    kind: ClusterSecretStore
+
+  target:
+    name: media-servers
+    creationPolicy: Owner
+    template:
+      engineVersion: v2
+      type: Opaque
+      templateFrom:
+        - target: Data
+          # An IP address is matched directly, a hostname by name
+          literal: |
+            {{- range $name, $url := dict "SONARR" .SONARR_URL "RADARR" .RADARR_URL "PLEX" .PLEX_URL }}
+            {{- $url = trim $url }}
+            {{- if not (contains "://" $url) }}{{ $url = printf "http://%s" $url }}{{ end }}
+            {{- $u := urlParse $url }}
+            {{- $https := eq $u.scheme "https" }}
+            {{- $ip := regexMatch "^[0-9.]+$" $u.hostname }}
+            {{ $name }}_HOST: '{{ if $ip }}{{ lower $name }}.media-servers{{ else }}{{ $u.hostname }}{{ end }}'
+            {{ $name }}_ADDRESSES: '{{ if $ip }}["{{ $u.hostname }}"]{{ else }}[]{{ end }}'
+            {{ $name }}_PORT: '{{ regexFind "[0-9]+$" (regexFind ":[0-9]+$" $u.host) | default (ternary "443" "80" $https) }}'
+            {{ $name }}_PROTOCOL: '{{ if $ip }}TCP{{ else if $https }}TLS{{ else }}HTTP{{ end }}'
+            {{ $name }}_RESOLUTION: '{{ if $ip }}NONE{{ else }}DNS{{ end }}'
+            {{- end }}
+
+  data:
+    - secretKey: SONARR_URL
+      remoteRef:
+        key: SONARR-URL
+
+    - secretKey: RADARR_URL
+      remoteRef:
+        key: RADARR-URL
+
+    - secretKey: PLEX_URL
+      remoteRef:
+        key: PLEX-URL

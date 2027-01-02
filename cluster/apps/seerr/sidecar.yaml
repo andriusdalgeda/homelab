@@ -1,4 +1,4 @@
-# Internet and home network access, and remediarr
+# Only remediarr, the media servers and the sites in serviceentry.yaml
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -9,7 +9,9 @@ spec:
     labels:
       sidecar.istio.io/inject: "true"
   outboundTrafficPolicy:
-    mode: ALLOW_ANY
+    mode: REGISTRY_ONLY
   egress:
     - hosts:
+        - "./*"
         - remediarr/remediarr.remediarr.svc.cluster.local
+        - media-servers/*

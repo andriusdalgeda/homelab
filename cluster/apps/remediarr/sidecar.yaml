@@ -1,4 +1,4 @@
-# Internet and home network access, and seerr
+# Only seerr and the media servers
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -9,7 +9,8 @@ spec:
     labels:
       app: remediarr
   outboundTrafficPolicy:
-    mode: ALLOW_ANY
+    mode: REGISTRY_ONLY
   egress:
     - hosts:
         - seerr/seerr.seerr.svc.cluster.local
+        - media-servers/*
