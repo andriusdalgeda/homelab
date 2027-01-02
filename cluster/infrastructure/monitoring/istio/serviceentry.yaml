@@ -16,6 +16,7 @@ spec:
     - management.azure.com
     # Update check, dashboards and plugin catalogue
     - grafana.com
+    - github.com
   location: MESH_EXTERNAL
   resolution: DNS
   ports:

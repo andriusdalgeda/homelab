@@ -1,5 +1,4 @@
-# Only Prometheus, the Kubernetes API and the site in serviceentry.yaml. Kiali reaches istiod
-# through the Kubernetes API.
+# Only istiod, Prometheus, the Kubernetes API and the site in serviceentry.yaml.
 # The selector is required: without it, this would replace the default for every namespace.
 apiVersion: networking.istio.io/v1
 kind: Sidecar
@@ -16,6 +15,8 @@ spec:
     - hosts:
         # Kubernetes API
         - default/kubernetes.default.svc.cluster.local
+        # Istio's version, on port 15014
+        - ./istiod.istio-system.svc.cluster.local
         # Traffic data
         - monitoring/kube-prometheus-stack-prometheus.monitoring.svc.cluster.local
         # Site in serviceentry.yaml
