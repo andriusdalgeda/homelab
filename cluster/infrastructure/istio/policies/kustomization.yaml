@@ -3,3 +3,4 @@ kind: Kustomization
 resources:
   - default-deny-egress.yaml
   - default-deny-ingress.yaml
+  - access-logs.yaml

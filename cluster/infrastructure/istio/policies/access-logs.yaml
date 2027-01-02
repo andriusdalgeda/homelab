@@ -1,0 +1,11 @@
+# Logs every connection through a sidecar. Alloy sends the logs to Loki, see
+# infrastructure/logging. The format is set in infrastructure/istio/helm-release-istiod.yaml
+apiVersion: telemetry.istio.io/v1
+kind: Telemetry
+metadata:
+  name: access-logs
+  namespace: istio-system
+spec:
+  accessLogging:
+    - providers:
+        - name: access-log-json

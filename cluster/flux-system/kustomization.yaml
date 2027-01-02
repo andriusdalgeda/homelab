@@ -11,6 +11,7 @@ resources:
   - keda.yaml
   - monitoring-secrets.yaml
   - monitoring.yaml
+  - logging.yaml
   - istio.yaml
   - kiali-secrets.yaml
   - kiali.yaml

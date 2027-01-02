@@ -22,3 +22,25 @@ spec:
     # (or pods labelled sidecar.istio.io/inject=true) join the mesh
     sidecarInjectorWebhook:
       enableNamespacesByDefault: false
+    # Used by policies/access-logs.yaml
+    meshConfig:
+      extensionProviders:
+        - name: access-log-json
+          envoyFileAccessLog:
+            path: /dev/stdout
+            logFormat:
+              labels:
+                start_time: "%START_TIME%"
+                upstream_cluster: "%UPSTREAM_CLUSTER_RAW%"
+                route: "%ROUTE_NAME%"
+                destination: "%DOWNSTREAM_LOCAL_ADDRESS%"
+                sni: "%REQUESTED_SERVER_NAME%"
+                host: "%REQ(:AUTHORITY)%"
+                source: "%DOWNSTREAM_REMOTE_ADDRESS_WITHOUT_PORT%"
+                source_identity: "%DOWNSTREAM_PEER_URI_SAN%"
+                flags: "%RESPONSE_FLAGS%"
+                reason: "%CONNECTION_TERMINATION_DETAILS%"
+                response_details: "%RESPONSE_CODE_DETAILS%"
+                bytes_sent: "%BYTES_SENT%"
+                bytes_received: "%BYTES_RECEIVED%"
+                duration_ms: "%DURATION%"

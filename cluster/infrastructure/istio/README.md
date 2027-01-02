@@ -249,7 +249,7 @@ For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 | --- | --- |
 | App can't reach another app | The target is missing from the caller's `sidecar.yaml`, or the caller is missing from the target's AuthorizationPolicy. |
 | App can't reach Sonarr, Radarr or Plex | The address set in the app differs from the one in Key Vault, or the `istio-media-servers` Kustomization is failing. Check with `kubectl get kustomization,externalsecret -n flux-system`. |
-| App can't reach a website | The site, or one it redirects to, is missing from its `serviceentry.yaml`. Count blocked connections with the command below; the app's own log usually names the site. |
+| App can't reach a website | The site, or one it redirects to, is missing from its `serviceentry.yaml`. The **Istio blocked connections** dashboard in Grafana names it. |
 | App unreachable through both addresses | The Service port was used instead of the container port, or the AuthorizationPolicy's selector or port is wrong. |
 | Works through Cloudflare but not Tailscale, or the reverse | That caller is missing from the app's AuthorizationPolicy, or the app is missing from the caller's `sidecar.yaml`. |
 | An Uptime Kuma monitor fails but the app works | It uses the internal address. Change it to the public one. |
@@ -258,7 +258,19 @@ For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 | Kiali shows "proxy unsynced" | Expected for TCP-only apps, which never receive HTTP routes. Check with the command below. |
 | Kiali graph is empty | No recent traffic, or Prometheus is not loading new config. Check the Prometheus operator's logs. |
 
-To see whether an app's outbound connections are being blocked:
+The **Istio blocked connections** dashboard in Grafana lists the sites each app was stopped from
+reaching, and the callers each app refused, for the last 7 days. Every sidecar logs its
+connections ([access-logs.yaml](policies/access-logs.yaml)), and Alloy sends the logs to Loki
+([infrastructure/logging](../logging/)). To see every connection an app makes, use Explore with the
+Loki data source:
+
+```logql
+{job="istio-access", app="<app>"} | json
+```
+
+Uptime Kuma's outbound connections skip its sidecar, so they are not logged.
+
+Without Grafana, count an app's blocked outbound connections with:
 
 ```bash
 kubectl exec -n <namespace> deploy/<app> -c istio-proxy -- \

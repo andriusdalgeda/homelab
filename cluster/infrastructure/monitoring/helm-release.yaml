@@ -38,6 +38,15 @@ spec:
         size: 2Gi
       service:
         type: ClusterIP
+      additionalDataSources:
+        - name: Loki
+          type: loki
+          uid: loki
+          access: proxy
+          url: http://loki.monitoring.svc.cluster.local:3100
+      # Data sources are only read at startup: change this to restart Grafana after editing them
+      podAnnotations:
+        datasources-revision: loki
       envFromSecrets:
         - name: grafana-oauth
       grafana.ini:

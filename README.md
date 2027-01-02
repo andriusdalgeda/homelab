@@ -74,6 +74,7 @@ flowchart TB
         workloads[Apps and infrastructure]
         istio[Istio<br/>opt-in sidecars]
         prometheus[Prometheus]
+        loki[Loki and Alloy]
         longhorn[Longhorn volumes]
         velero[Velero]
     end
@@ -88,6 +89,7 @@ flowchart TB
     entra -.->|login| workloads
     istio -.->|traffic rules| workloads
     prometheus -.->|metrics| workloads
+    istio -->|access logs| loki
     workloads -->|data| longhorn
     longhorn --> velero
     velero -->|backups| blob
@@ -97,7 +99,7 @@ flowchart TB
     classDef platform fill:#dcfce7,stroke:#16a34a,color:#14532d
     class repo,actions source
     class entra,vault,blob cloud
-    class flux,eso,workloads,istio,prometheus,longhorn,velero platform
+    class flux,eso,workloads,istio,prometheus,loki,longhorn,velero platform
 ```
 
 ## Updates
