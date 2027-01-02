@@ -15,6 +15,9 @@ spec:
     - fromEndpoints:
         - matchLabels:
             k8s:io.kubernetes.pod.namespace: monitoring
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: uptime-kuma
+            app: uptime-kuma
       toPorts:
         - ports:
             - port: "60123"

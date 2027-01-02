@@ -28,7 +28,7 @@ later.
 
 There are two exceptions. The Tailscale proxies accept any inbound traffic, because it comes
 from Tailscale, which controls access itself. `cloudflared` accepts plaintext on its metrics
-port, for Prometheus.
+port, for Prometheus and Uptime Kuma.
 
 `abs` is a good example to copy. This guide covers adding another app in the same way, so
 that only cloudflared and the app's Tailscale proxy can reach it.

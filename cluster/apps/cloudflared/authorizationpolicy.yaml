@@ -1,4 +1,4 @@
-# Metrics only. networkpolicy.yaml limits this to Prometheus.
+# Metrics only. networkpolicy.yaml limits this to Prometheus and Uptime Kuma.
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:

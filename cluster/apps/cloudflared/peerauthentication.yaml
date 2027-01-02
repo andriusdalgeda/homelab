@@ -1,4 +1,5 @@
-# Prometheus has no sidecar, so the metrics port must accept plaintext
+# Prometheus has no sidecar and Uptime Kuma bypasses its own, so the metrics port must
+# accept plaintext
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
