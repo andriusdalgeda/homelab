@@ -1,0 +1,41 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Podcast feeds and other Audible regions must be added here.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: abs
+  namespace: abs
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Microsoft login
+    - login.microsoftonline.com
+    - graph.microsoft.com
+    # Audible
+    - api.audible.com
+    - api.audible.co.uk
+    - api.audnex.us
+    - m.media-amazon.com
+    # iTunes
+    - itunes.apple.com
+    - is1-ssl.mzstatic.com
+    - is2-ssl.mzstatic.com
+    - is3-ssl.mzstatic.com
+    - is4-ssl.mzstatic.com
+    - is5-ssl.mzstatic.com
+    # Google Books
+    - www.googleapis.com
+    - books.google.com
+    # Open Library
+    - openlibrary.org
+    - covers.openlibrary.org
+    # Other metadata and covers
+    - musicbrainz.org
+    - api.audiobookcovers.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

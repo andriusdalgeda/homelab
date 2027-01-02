@@ -1,0 +1,30 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Before connecting a device, AI provider or notification service, add its hosts from
+# https://github.com/MBombeck/HealthLog/blob/main/docs/security/network-egress.md
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: healthlog
+  namespace: healthlog
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Leaked password check
+    - api.pwnedpasswords.com
+    # Update check
+    - api.github.com
+    # Location of sign-ins
+    - ipwho.is
+    # Weather and air quality
+    - geocoding-api.open-meteo.com
+    - archive-api.open-meteo.com
+    - air-quality-api.open-meteo.com
+    # Its own certificate check
+    - health.andriusdalgeda.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

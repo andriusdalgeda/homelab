@@ -1,0 +1,20 @@
+# It opens whichever site an indexer uses, so any address is allowed, but only on web ports
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: flaresolverr
+  namespace: prowlarr
+spec:
+  exportTo:
+    - "."
+  hosts:
+    - any-website.flaresolverr
+  location: MESH_EXTERNAL
+  resolution: NONE
+  ports:
+    - number: 80
+      name: tcp-http
+      protocol: TCP
+    - number: 443
+      name: tcp-https
+      protocol: TCP

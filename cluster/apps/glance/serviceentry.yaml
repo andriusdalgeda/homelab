@@ -1,0 +1,32 @@
+# Websites this app can reach, over HTTPS only. Anything else is blocked.
+# Add the site here when adding a widget.
+apiVersion: networking.istio.io/v1
+kind: ServiceEntry
+metadata:
+  name: glance
+  namespace: glance
+spec:
+  exportTo:
+    - "."
+  hosts:
+    # Weather
+    - geocoding-api.open-meteo.com
+    - api.open-meteo.com
+    # London transport status
+    - api.tfl.gov.uk
+    # Uptime Kuma widget
+    - status.andriusdalgeda.com
+    # Releases
+    - api.github.com
+    # Platform updates
+    - www.microsoft.com
+    - devblogs.microsoft.com
+    - kubernetes.io
+    # Todoist panel
+    - api.todoist.com
+  location: MESH_EXTERNAL
+  resolution: DNS
+  ports:
+    - number: 443
+      name: tls
+      protocol: TLS

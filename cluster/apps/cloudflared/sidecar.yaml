@@ -5,6 +5,8 @@ metadata:
   name: cloudflared
   namespace: cloudflared
 spec:
+  outboundTrafficPolicy:
+    mode: ALLOW_ANY
   egress:
     - hosts:
         - bentopdf/*

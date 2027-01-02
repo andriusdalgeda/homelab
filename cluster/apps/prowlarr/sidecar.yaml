@@ -1,0 +1,15 @@
+# Internet and home network access, and flaresolverr
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: prowlarr
+  namespace: prowlarr
+spec:
+  workloadSelector:
+    labels:
+      app: prowlarr
+  outboundTrafficPolicy:
+    mode: ALLOW_ANY
+  egress:
+    - hosts:
+        - prowlarr/flaresolverr.prowlarr.svc.cluster.local

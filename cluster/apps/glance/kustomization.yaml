@@ -7,7 +7,8 @@ resources:
   - deployment.yaml
   - svc.yaml
   - ingress-tailscale.yaml
-  - networkpolicy.yaml
+  - sidecar.yaml
+  - serviceentry.yaml
   - authorizationpolicy.yaml
 
 # Content hashes roll the pod when the panel code changes.

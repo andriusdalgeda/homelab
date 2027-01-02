@@ -1,0 +1,15 @@
+# Only its postgres and the sites in serviceentry.yaml
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: healthlog
+  namespace: healthlog
+spec:
+  workloadSelector:
+    labels:
+      app: healthlog
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        - "./*"

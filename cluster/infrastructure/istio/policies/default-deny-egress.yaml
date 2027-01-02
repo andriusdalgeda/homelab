@@ -1,29 +1,13 @@
-# Every pod with a sidecar can only reach DNS and istiod. Anything else it needs is added by
-# the networkpolicy.yaml in that app's folder: Cilium combines the two.
-apiVersion: cilium.io/v2
-kind: CiliumClusterwideNetworkPolicy
+# A pod with a sidecar can't connect out to anything, unless its app's folder has a
+# sidecar.yaml, which replaces this one. DNS and istiod are not affected.
+apiVersion: networking.istio.io/v1
+kind: Sidecar
 metadata:
   name: default-deny-egress
+  namespace: istio-system
 spec:
-  endpointSelector:
-    matchLabels:
-      sidecar.istio.io/inject: "true"
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
   egress:
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: kube-system
-            k8s-app: kube-dns
-      toPorts:
-        - ports:
-            - port: "53"
-              protocol: UDP
-            - port: "53"
-              protocol: TCP
-    - toEndpoints:
-        - matchLabels:
-            k8s:io.kubernetes.pod.namespace: istio-system
-            app: istiod
-      toPorts:
-        - ports:
-            - port: "15012"
-              protocol: TCP
+    - hosts:
+        - "~/*"

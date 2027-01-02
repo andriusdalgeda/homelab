@@ -7,5 +7,6 @@ resources:
   - ingress-tailscale.yaml
   - pvc.yaml
   - svc.yaml
-  - networkpolicy.yaml
+  - sidecar.yaml
+  - serviceentry.yaml
   - authorizationpolicy.yaml

@@ -2,33 +2,47 @@
 
 Flux deploys the Istio control plane (`istiod`) in `istio-system`, with Kiali as
 the GUI. Workloads are only affected once they have a sidecar: there are no gateways and
-no Istio CNI plugin. Cilium remains the cluster network and enforces the outbound rules.
+no Istio CNI plugin. Istio holds all the access rules. Cilium is only the cluster network
+and has no policies.
 
 ## Where the rules live
 
 | Rule | Location | Applied by Flux |
 | --- | --- | --- |
 | Blocking: what is denied by default | `infrastructure/istio/policies/` | `istio-policies` |
-| Callers an app accepts | `apps/<app>/authorizationpolicy.yaml` and the `ingress` part of `networkpolicy.yaml` | `apps` |
-| Outbound access an app needs | The `egress` part of `apps/<app>/networkpolicy.yaml` | `apps` |
+| Callers an app accepts | `apps/<app>/authorizationpolicy.yaml` | `apps` |
+| Other apps it can reach | `apps/<app>/sidecar.yaml` | `apps` |
+| Websites it can reach | `apps/<app>/serviceentry.yaml` | `apps` |
 
 By default, a pod with a sidecar:
 
-- **Outbound:** can only reach DNS and `istiod` (`policies/default-deny-egress.yaml`).
+- **Outbound:** can't connect to anything except DNS and `istiod` (`policies/default-deny-egress.yaml`).
 - **Inbound:** accepts nothing except Prometheus reading the sidecar's metrics
-  (`policies/default-deny-ingress.yaml`). Callers must use mTLS, be named in the app's
-  AuthorizationPolicy, and be allowed by its network policy.
+  (`policies/default-deny-ingress.yaml`). Callers must use mTLS and be named in the app's
+  AuthorizationPolicy.
 
-Cilium and Istio add each app's rules to these defaults, so an app lists only what it needs.
-`istio-policies` waits for `apps`, so the apps' rules arrive before the defaults.
+An app's `sidecar.yaml` replaces the outbound default, and its `authorizationpolicy.yaml`
+adds to the inbound one. `istio-policies` waits for `apps`, so the apps' rules arrive first.
 
-Keep `enableDefaultDeny` set to `false` in the apps' network policies. Otherwise they block
-by themselves, including DNS, whenever the defaults are missing. It needs Cilium 1.16 or
-later.
+### Limits of the outbound rules
+
+Apps are limited in one of three ways, set by `outboundTrafficPolicy` in `sidecar.yaml`:
+
+| Limit | Apps |
+| --- | --- |
+| Named websites only (`REGISTRY_ONLY` and a `serviceentry.yaml`) | `abs`, `glance`, `healthlog` |
+| Any address, but web ports only | `flaresolverr` |
+| Anything (`ALLOW_ANY`) | `prowlarr`, `remediarr`, `seerr`, `cloudflared`, Tailscale proxies |
+
+- `ALLOW_ANY` includes the home network **and pods without a sidecar**, such as Longhorn
+  and Grafana. Apps in the mesh are still protected, as they refuse callers they don't name.
+- Only TCP is covered. UDP, including DNS, is never blocked.
+- The rules run inside the app's own pod, so a compromised app may be able to bypass them.
+  Inbound rules run in the pod being called, so they still hold.
 
 There are two exceptions. The Tailscale proxies accept any inbound traffic, because it comes
 from Tailscale, which controls access itself. `cloudflared` accepts plaintext on its metrics
-port, for Prometheus and Uptime Kuma.
+port, for Prometheus and Uptime Kuma. Neither can be identified, so any pod can read it.
 
 `abs` is a good example to copy. This guide covers adding another app in the same way, so
 that only cloudflared and the app's Tailscale proxy can reach it.
@@ -53,8 +67,7 @@ every TCP connection itself, and port monitors would show services as up when th
 down. Apps in the mesh therefore refuse its direct connections: monitor them through their
 public address, not their internal Service address. It is allowed to reach everything else.
 
-`bentopdf` also has `policies/bentopdf/sidecar.yaml`, which makes its sidecar block all
-outbound traffic as well. That only suits an app with no outbound connections at all.
+`bentopdf` and HealthLog's PostgreSQL have no `sidecar.yaml`, so they can't connect out at all.
 
 Paths in this guide are relative to `cluster/`.
 
@@ -75,49 +88,32 @@ Put all of this in one commit, as the sidecar label turns on the blocking. Repla
 with the app's name and `<namespace>` with its namespace. Add each new file to the folder's
 `kustomization.yaml`.
 
-1. Create `apps/<app>/networkpolicy.yaml`. Use container ports, not Service ports. Leave out
-   `egress` if the app needs no outbound access:
+1. Create `apps/<app>/sidecar.yaml`. Skip this if the app needs no outbound access:
 
    ```yaml
-   apiVersion: cilium.io/v2
-   kind: CiliumNetworkPolicy
+   apiVersion: networking.istio.io/v1
+   kind: Sidecar
    metadata:
      name: <app>
      namespace: <namespace>
    spec:
-     # Only adds access: the blocking is in infrastructure/istio/policies
-     enableDefaultDeny:
-       ingress: false
-       egress: false
-     endpointSelector:
-       matchLabels:
+     workloadSelector:
+       labels:
          app: <app>
-     ingress:
-       - fromEndpoints:
-           - matchLabels:
-               k8s:io.kubernetes.pod.namespace: cloudflared
-               app: cloudflared
-           - matchLabels:
-               k8s:io.kubernetes.pod.namespace: tailscale
-         toPorts:
-           - ports:
-               - port: "<container-port>"
-                 protocol: TCP
+     outboundTrafficPolicy:
+       mode: REGISTRY_ONLY
      egress:
-       # Everything outside the cluster: the internet and the home network
-       - toEntities:
-           - world
-       # Another app
-       - toEndpoints:
-           - matchLabels:
-               k8s:io.kubernetes.pod.namespace: <other-namespace>
-         toPorts:
-           - ports:
-               - port: "<other-container-port>"
-                 protocol: TCP
+       - hosts:
+           # Everything in its own namespace, including its serviceentry.yaml
+           - "./*"
+           # Other apps it calls
+           - <other-namespace>/<other-service>.<other-namespace>.svc.cluster.local
    ```
 
-2. Create `apps/<app>/authorizationpolicy.yaml`, with the same callers and port:
+   If it needs websites, list them in `apps/<app>/serviceentry.yaml`. Copy
+   `apps/glance/serviceentry.yaml`, which allows HTTPS to the named sites only.
+
+2. Create `apps/<app>/authorizationpolicy.yaml`, with its callers and container port:
 
    ```yaml
    apiVersion: security.istio.io/v1
@@ -150,11 +146,9 @@ with the app's name and `<namespace>` with its namespace. Add each new file to t
      `app.kubernetes.io/name` instead of `app`.
 
 3. Let the callers reach the app:
-   - In **both** `apps/cloudflared/` and `apps/tailscale-proxies/`, add its namespace and
-     container port to `networkpolicy.yaml`, and its namespace to the `egress` hosts in
-     `sidecar.yaml`. Without the `sidecar.yaml` entry they send plaintext and are refused.
-   - Any other app that calls it needs a sidecar, and an `egress` rule in its own
-     `networkpolicy.yaml`.
+   - Add its namespace to the `egress` hosts in **both** `apps/cloudflared/sidecar.yaml` and
+     `apps/tailscale-proxies/sidecar.yaml`. Without this they send plaintext and are refused.
+   - Any other app that calls it needs a sidecar, and this app in its own `sidecar.yaml`.
 
 4. Label the **pod template** in the Deployment, not the Deployment itself. For
    Helm charts, use the chart's pod label value, often `podLabels`.
@@ -209,8 +203,8 @@ spec:
       mode: PERMISSIVE
 ```
 
-Then add a rule without a `from` to the AuthorizationPolicy, and allow the `monitoring`
-namespace to reach the port in `networkpolicy.yaml`, which keeps other pods out:
+Then add a rule without a `from` to the AuthorizationPolicy. This lets any pod read the
+metrics port:
 
 ```yaml
 - to:
@@ -248,20 +242,29 @@ For the graph, choose **Last 10m** and tick **TCP** in the Traffic menu.
 
 | Symptom | Likely cause |
 | --- | --- |
-| App can't reach something, or its logs show timeouts | The connection is missing from its `networkpolicy.yaml`. List blocked connections with the command below. |
+| App can't reach another app | The target is missing from the caller's `sidecar.yaml`, or the caller is missing from the target's AuthorizationPolicy. |
+| App can't reach a website | The site, or one it redirects to, is missing from its `serviceentry.yaml`. Count blocked connections with the command below; the app's own log usually names the site. |
 | App unreachable through both addresses | The Service port was used instead of the container port, or the AuthorizationPolicy's selector or port is wrong. |
-| Works through Cloudflare but not Tailscale, or the reverse | That caller is missing from one of: the app's two policies, or its own `networkpolicy.yaml` or `sidecar.yaml`. |
+| Works through Cloudflare but not Tailscale, or the reverse | That caller is missing from the app's AuthorizationPolicy, or the app is missing from the caller's `sidecar.yaml`. |
 | An Uptime Kuma monitor fails but the app works | It uses the internal address. Change it to the public one. |
 | Pod is not created | `istiod` is down. It must be running for any pod with a sidecar to start, including cloudflared. |
 | No `istio-proxy` container | The label is on the Deployment, not the pod template, or the pod has not restarted. |
 | Kiali shows "proxy unsynced" | Expected for TCP-only apps, which never receive HTTP routes. Check with the command below. |
 | Kiali graph is empty | No recent traffic, or Prometheus is not loading new config. Check the Prometheus operator's logs. |
 
-Show connections as they are blocked. Run it on the node that hosts the app, by using the
-name of that node's `cilium` pod instead of `ds/cilium`:
+To see whether an app's outbound connections are being blocked:
 
 ```bash
-kubectl exec -n kube-system ds/cilium -c cilium-agent -- cilium-dbg monitor --type drop
+kubectl exec -n <namespace> deploy/<app> -c istio-proxy -- \
+  pilot-agent request GET /stats/prometheus | grep BlackHoleCluster | grep connections_opened
+```
+
+To see why connections to an app are refused, turn on its sidecar's RBAC log, open the app,
+then read the log. The level resets when the pod restarts:
+
+```bash
+kubectl exec -n <namespace> deploy/<app> -c istio-proxy -- pilot-agent request POST 'logging?rbac=debug'
+kubectl logs -n <namespace> deploy/<app> -c istio-proxy --tail=50 | grep -i rbac
 ```
 
 A proxy is only out of sync if a `_sent` value stays different from its `_acked` value:
@@ -273,7 +276,7 @@ kubectl exec -n istio-system deploy/istiod -- pilot-discovery request GET /debug
 ## Rolling back an app
 
 **One app:** to take it out of the mesh, set its sidecar label to `"false"` and remove its
-`networkpolicy.yaml` and `authorizationpolicy.yaml` from its `kustomization.yaml`. Apps that
+`sidecar.yaml` and `authorizationpolicy.yaml` from its `kustomization.yaml`. Apps that
 only accept mTLS will then refuse its calls.
 
 **Everything:** if cloudflared or Tailscale is cut off, delete the defaults from a machine on
@@ -281,7 +284,7 @@ the home network, and suspend Flux so they aren't put back:
 
 ```bash
 kubectl patch kustomization istio-policies -n flux-system --type merge -p '{"spec":{"suspend":true}}'
-kubectl delete ciliumclusterwidenetworkpolicy default-deny-egress default-deny-ingress
+kubectl delete sidecar.networking.istio.io default-deny-egress -n istio-system
 kubectl delete authorizationpolicy default-deny-ingress -n istio-system
 kubectl delete peerauthentication default -n istio-system
 ```

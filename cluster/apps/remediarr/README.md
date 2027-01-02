@@ -55,7 +55,7 @@ upstream disables header authentication when the configured value is empty.
 4. Save and use Seerr's Test button to check delivery.
 
 Seerr and Remediarr call each other inside the cluster. Both directions are allowed in
-`networkpolicy.yaml` and `authorizationpolicy.yaml` in `apps/seerr/` and `apps/remediarr/`.
+`sidecar.yaml` and `authorizationpolicy.yaml` in `apps/seerr/` and `apps/remediarr/`.
 The public hostname also works for the webhook, but goes through Cloudflare. The `/webhook/jellyseerr` path is also correct for Seerr.
 
 ## Verification

@@ -1,0 +1,15 @@
+# Only the sites in serviceentry.yaml
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: abs
+  namespace: abs
+spec:
+  workloadSelector:
+    labels:
+      app: abs
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        - "./*"

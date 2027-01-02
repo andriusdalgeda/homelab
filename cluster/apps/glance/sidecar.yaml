@@ -1,15 +1,15 @@
-# No outbound services are visible to the proxy, and unknown destinations are blocked
+# Only the sites in serviceentry.yaml
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
-  name: bentopdf
-  namespace: bentopdf
+  name: glance
+  namespace: glance
 spec:
   workloadSelector:
     labels:
-      app: bentopdf
+      app: glance
   outboundTrafficPolicy:
     mode: REGISTRY_ONLY
   egress:
     - hosts:
-        - "~/*"
+        - "./*"

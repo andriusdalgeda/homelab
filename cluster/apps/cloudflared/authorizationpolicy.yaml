@@ -1,4 +1,4 @@
-# Metrics only. networkpolicy.yaml limits this to Prometheus and Uptime Kuma.
+# Metrics only, from any pod: Prometheus and Uptime Kuma have no mTLS identity to check
 apiVersion: security.istio.io/v1
 kind: AuthorizationPolicy
 metadata:

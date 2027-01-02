@@ -5,5 +5,5 @@ resources:
   - deployment.yaml
   - svc.yaml
   - ingress-tailscale.yaml
-  - networkpolicy.yaml
+  - sidecar.yaml
   - authorizationpolicy.yaml

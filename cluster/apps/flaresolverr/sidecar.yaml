@@ -1,0 +1,15 @@
+# Only web ports, see serviceentry.yaml
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: flaresolverr
+  namespace: prowlarr
+spec:
+  workloadSelector:
+    labels:
+      app: flaresolverr
+  outboundTrafficPolicy:
+    mode: REGISTRY_ONLY
+  egress:
+    - hosts:
+        - ./any-website.flaresolverr

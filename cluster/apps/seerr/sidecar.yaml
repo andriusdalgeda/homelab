@@ -1,0 +1,15 @@
+# Internet and home network access, and remediarr
+apiVersion: networking.istio.io/v1
+kind: Sidecar
+metadata:
+  name: seerr
+  namespace: seerr
+spec:
+  workloadSelector:
+    labels:
+      sidecar.istio.io/inject: "true"
+  outboundTrafficPolicy:
+    mode: ALLOW_ANY
+  egress:
+    - hosts:
+        - remediarr/remediarr.remediarr.svc.cluster.local
